@@ -33,7 +33,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css?v=54" />
-    <link rel="stylesheet" href="details.css?v=54" />
+    <link rel="stylesheet" href="details.css?v=58" />
     <link rel="stylesheet" href="battle.css?v=56" />
     <link rel="stylesheet" href="favorites.css" />
     <link rel="stylesheet" href="suggestions.css" />
@@ -44,7 +44,7 @@
     <link rel="stylesheet" href="analysis.css?v=1" />
     <link rel="stylesheet" href="team.css?v=2" />
     <link rel="stylesheet" href="football-life.css?v=1" />
-    <link rel="stylesheet" href="whatif.css?v=54" />
+    <link rel="stylesheet" href="whatif.css?v=55" />
     <link rel="stylesheet" href="footy-grid.css?v=1" />
     <link rel="stylesheet" href="copilot.css?v=1" />
     <link rel="stylesheet" href="streak.css?v=55" />
@@ -718,14 +718,14 @@
                 <p class="game-card-desc">The viral 3×3 grid trivia game! Name footballers who satisfy both row and column criteria (e.g. Real Madrid × Bayern Munich = Kroos). Play solo Daily Challenge or battle 1-on-1 on 1 phone!</p>
                 <button id="footyGridGameBtn" class="game-card-btn" type="button" style="background: var(--green); color: #0b1210; font-weight: 700;">PLAY FOOTY GRID <span>↗</span></button>
               </div>
-              <div class="game-card" data-open-whatif="true" style="border-color: rgba(251, 191, 36, 0.6); background: linear-gradient(135deg, rgba(32, 26, 12, 0.95) 0%, rgba(18, 14, 8, 0.98) 100%); box-shadow: 0 4px 20px rgba(251, 191, 36, 0.15); cursor: pointer;">
+              <div class="game-card" data-open-whatif="true" onclick="window.location.href='whatif.html';" style="border-color: rgba(251, 191, 36, 0.6); background: linear-gradient(135deg, rgba(32, 26, 12, 0.95) 0%, rgba(18, 14, 8, 0.98) 100%); box-shadow: 0 4px 20px rgba(251, 191, 36, 0.15); cursor: pointer;">
                 <div class="game-card-top">
                   <span class="game-card-icon">⏳</span>
                   <span class="game-card-tag" style="background: #fbbf24; color: #0b1210; font-weight: 800;">TIME MACHINE ✨</span>
                 </div>
                 <h3 class="game-card-title">What If? Football Time Machine</h3>
-                <p class="game-card-desc">Step into parallel dimensions of football! What if Arsenal signed Cristiano Ronaldo in 2003 or Neymar stayed at Barcelona? Play the butterfly-effect quiz & simulate wild transfers.</p>
-                <button id="whatIfGameBtn" class="game-card-btn" type="button" data-open-whatif="true" onclick="if(window.WhatIfEngine)window.WhatIfEngine.openGamePanel();" style="background: #fbbf24; color: #0b1210; font-weight: 700;">ENTER TIME MACHINE <span>↗</span></button>
+                <p class="game-card-desc">Change football history! Play interactive branching timelines, trigger What-Ifs to inspect amazing highs vs hidden bad risks, or test custom transfers with our AI Analyst.</p>
+                <a id="whatIfGameBtn" href="whatif.html" class="game-card-btn" data-open-whatif="true" style="background: #fbbf24; color: #0b1210; font-weight: 700; text-decoration: none;">ENTER TIME MACHINE <span>↗</span></a>
               </div>
               <div class="game-card" style="border-color: var(--green); background: linear-gradient(135deg, rgba(16, 32, 22, 0.95) 0%, rgba(10, 18, 12, 0.98) 100%); box-shadow: 0 4px 20px rgba(185, 243, 76, 0.15);">
                 <div class="game-card-top">
@@ -828,6 +828,143 @@
           </div>
         </div>
         
+
+        <section id="matchDetailsPage" class="game-panel" hidden>
+          <div class="game-heading">
+            <div>
+              <p class="kicker"><span class="kicker-line"></span>LIVE MATCH</p>
+              <h2>Match Details</h2>
+            </div>
+            <button class="nav-home-btn panel-home-btn" id="matchDetailsHomeBtn" type="button" aria-label="Return to home page"><span>←</span> HOME</button>
+          <div class="match-copilot-banner" id="btnLaunchMatchCopilot">
+            <div class="match-copilot-banner-left">
+              <div class="match-copilot-icon">🎙️</div>
+              <div class="match-copilot-text">
+                <h4>LIVE TACTICAL WATCH-ALONG CO-PILOT</h4>
+                <p>Watching on TV? Sync live chalkboard breakdowns &amp; manager tactics in real time</p>
+              </div>
+            </div>
+            <div class="match-copilot-cta">OPEN CO-PILOT ➔</div>
+          </div>
+          
+          <div class="match-details-content" id="matchDetailsContent">
+             <div class="match-modal-loading" style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px;">No match selected.</div>
+          </div>
+        </section>
+
+        <section id="lineupsPage" class="game-panel" hidden>
+          <div class="game-heading">
+            <div>
+              <p class="kicker"><span class="kicker-line"></span>TACTICS & RATINGS</p>
+              <h2>Starting XI & Match Ratings</h2>
+            </div>
+            <button class="nav-home-btn panel-home-btn" id="lineupsBackBtn" type="button" aria-label="Return to match details"><span>←</span> BACK</button>
+          </div>
+
+          <!-- Match Ratings Summary & Pulse Bar -->
+          <div class="lineup-ratings-summary-bar" id="lineupRatingsSummaryBar">
+            <div class="ratings-status-tag" id="lineupRatingsStatusTag">
+              <span class="ratings-live-dot" id="lineupLiveDot">●</span>
+              <span id="lineupStatusText">MATCH RATINGS</span>
+            </div>
+            <div class="ratings-team-comparison" id="lineupTeamComparison">
+              <!-- Dynamically populated with team ratings -->
+            </div>
+          </div>
+
+          <!-- View Mode Toggle (Pitch Formation vs List View) -->
+          <div class="lineups-view-switch-row">
+            <div class="lineups-view-toggle" role="tablist">
+              <button type="button" id="btnViewPitch" class="btn-lineup-toggle active" role="tab" aria-selected="true">
+                <span>⚽</span> FORMATION PITCH
+              </button>
+              <button type="button" id="btnViewList" class="btn-lineup-toggle" role="tab" aria-selected="false">
+                <span>📋</span> PLAYER RATINGS & STATS
+              </button>
+            </div>
+          </div>
+
+          <!-- Pitch Formation View Container -->
+          <div id="pitchViewWrapper">
+            <div class="coach-container away-coach">
+              <div class="coach-info">
+                <span class="coach-label">AWAY MANAGER</span>
+                <span id="awayCoachName" class="coach-name">Loading...</span>
+              </div>
+            </div>
+
+            <div id="visualPitch" class="visual-pitch-container">
+              <!-- Pitch lines -->
+              <div class="pitch-line center-line"></div>
+              <div class="pitch-circle center-circle"></div>
+              <div class="pitch-box top-penalty"></div>
+              <div class="pitch-box bottom-penalty"></div>
+              <!-- Teams -->
+              <div id="pitchHome" class="pitch-half home-half"></div>
+              <div id="pitchAway" class="pitch-half away-half"></div>
+            </div>
+
+            <div class="coach-container home-coach">
+              <div class="coach-info">
+                <span class="coach-label">HOME MANAGER</span>
+                <span id="homeCoachName" class="coach-name">Loading...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- List View Container (Alternative to Pitch) -->
+          <div id="lineupListView" class="lineup-list-container" hidden>
+            <!-- Dynamically populated with position groups and player rating tables -->
+          </div>
+
+          <!-- Substitutes & Bench Section (Visible in both views) -->
+          <div id="lineupSubstitutesSection" class="lineup-substitutes-section">
+            <div class="subs-header">
+              <span class="subs-icon">🔄</span>
+              <h3>SUBSTITUTES & BENCH</h3>
+            </div>
+            <div id="lineupSubstitutesContent" class="subs-teams-container">
+              <!-- Dynamically populated with Home and Away bench players & ratings -->
+            </div>
+          </div>
+        </section>
+
+        
+        <section id="standingsPage" class="game-panel" hidden>
+          <div class="game-heading">
+            <div>
+              <p class="kicker"><span class="kicker-line"></span>LEAGUE TABLE</p>
+              <h2 id="standingsTitle">Standings</h2>
+            </div>
+            <button class="nav-home-btn panel-home-btn" id="standingsBackBtn" type="button"><span>&#8592;</span> BACK TO MATCH</button>
+          </div>
+          
+          <div style="margin: 15px 0;">
+             <button id="btnOpenLeagueStats" type="button" style="width: 100%; padding: 12px; background: rgba(185, 243, 76, 0.1); border: 1px solid var(--green); color: var(--green); font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 700; text-transform: uppercase; border-radius: 8px; cursor: pointer; letter-spacing: 0.05em; transition: background 0.2s;">
+               🏆 VIEW LEAGUE PLAYER STATS
+             </button>
+          </div>
+<div id="standingsContent" style="margin-top: 20px; overflow-x: auto;">
+             <div style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px;">Loading standings...</div>
+          </div>
+        </section>
+
+        <section id="leagueStatsPage" class="game-panel" hidden>
+          <div class="game-heading">
+            <div>
+              <p class="kicker"><span class="kicker-line"></span>LEAGUE LEADERS</p>
+              <h2 id="leagueStatsTitle">Player Stats</h2>
+            </div>
+            <button class="nav-home-btn panel-home-btn" id="leagueStatsBackBtn" type="button"><span>&#8592;</span> BACK TO STANDINGS</button>
+          </div>
+          <div id="leagueStatsContent" style="margin-top: 20px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+             <div style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px; grid-column: 1 / -1;">Loading player stats...</div>
+          </div>
+        </section>
+
+        <div class="landing-footer"><span>LINEUP / FOOTMOB EXPERIENCE</span><span>BUILT FOR THE LOVE OF THE GAME <b>✦</b></span></div>
+      </section>
+
         <section id="clueGamePanel" class="game-panel clue-game-panel" hidden aria-labelledby="clueGameTitle">
           <!-- MATCHDAY STREAK PILL (TOP OF GAME) -->
           <div class="game-streak-pill-wrap">
@@ -1443,139 +1580,6 @@
           </div>
         </section>
 
-        <section id="matchDetailsPage" class="game-panel" hidden>
-          <div class="game-heading">
-            <div>
-              <p class="kicker"><span class="kicker-line"></span>LIVE MATCH</p>
-              <h2>Match Details</h2>
-            </div>
-            <button class="nav-home-btn panel-home-btn" id="matchDetailsHomeBtn" type="button" aria-label="Return to home page"><span>←</span> HOME</button>
-          <div class="match-copilot-banner" id="btnLaunchMatchCopilot">
-            <div class="match-copilot-banner-left">
-              <div class="match-copilot-icon">🎙️</div>
-              <div class="match-copilot-text">
-                <h4>LIVE TACTICAL WATCH-ALONG CO-PILOT</h4>
-                <p>Watching on TV? Sync live chalkboard breakdowns &amp; manager tactics in real time</p>
-              </div>
-            </div>
-            <div class="match-copilot-cta">OPEN CO-PILOT ➔</div>
-          </div>
-          
-          <div class="match-details-content" id="matchDetailsContent">
-             <div class="match-modal-loading" style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px;">No match selected.</div>
-          </div>
-        </section>
-
-        <section id="lineupsPage" class="game-panel" hidden>
-          <div class="game-heading">
-            <div>
-              <p class="kicker"><span class="kicker-line"></span>TACTICS & RATINGS</p>
-              <h2>Starting XI & Match Ratings</h2>
-            </div>
-            <button class="nav-home-btn panel-home-btn" id="lineupsBackBtn" type="button" aria-label="Return to match details"><span>←</span> BACK</button>
-          </div>
-
-          <!-- Match Ratings Summary & Pulse Bar -->
-          <div class="lineup-ratings-summary-bar" id="lineupRatingsSummaryBar">
-            <div class="ratings-status-tag" id="lineupRatingsStatusTag">
-              <span class="ratings-live-dot" id="lineupLiveDot">●</span>
-              <span id="lineupStatusText">MATCH RATINGS</span>
-            </div>
-            <div class="ratings-team-comparison" id="lineupTeamComparison">
-              <!-- Dynamically populated with team ratings -->
-            </div>
-          </div>
-
-          <!-- View Mode Toggle (Pitch Formation vs List View) -->
-          <div class="lineups-view-switch-row">
-            <div class="lineups-view-toggle" role="tablist">
-              <button type="button" id="btnViewPitch" class="btn-lineup-toggle active" role="tab" aria-selected="true">
-                <span>⚽</span> FORMATION PITCH
-              </button>
-              <button type="button" id="btnViewList" class="btn-lineup-toggle" role="tab" aria-selected="false">
-                <span>📋</span> PLAYER RATINGS & STATS
-              </button>
-            </div>
-          </div>
-
-          <!-- Pitch Formation View Container -->
-          <div id="pitchViewWrapper">
-            <div class="coach-container away-coach">
-              <div class="coach-info">
-                <span class="coach-label">AWAY MANAGER</span>
-                <span id="awayCoachName" class="coach-name">Loading...</span>
-              </div>
-            </div>
-
-            <div id="visualPitch" class="visual-pitch-container">
-              <!-- Pitch lines -->
-              <div class="pitch-line center-line"></div>
-              <div class="pitch-circle center-circle"></div>
-              <div class="pitch-box top-penalty"></div>
-              <div class="pitch-box bottom-penalty"></div>
-              <!-- Teams -->
-              <div id="pitchHome" class="pitch-half home-half"></div>
-              <div id="pitchAway" class="pitch-half away-half"></div>
-            </div>
-
-            <div class="coach-container home-coach">
-              <div class="coach-info">
-                <span class="coach-label">HOME MANAGER</span>
-                <span id="homeCoachName" class="coach-name">Loading...</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- List View Container (Alternative to Pitch) -->
-          <div id="lineupListView" class="lineup-list-container" hidden>
-            <!-- Dynamically populated with position groups and player rating tables -->
-          </div>
-
-          <!-- Substitutes & Bench Section (Visible in both views) -->
-          <div id="lineupSubstitutesSection" class="lineup-substitutes-section">
-            <div class="subs-header">
-              <span class="subs-icon">🔄</span>
-              <h3>SUBSTITUTES & BENCH</h3>
-            </div>
-            <div id="lineupSubstitutesContent" class="subs-teams-container">
-              <!-- Dynamically populated with Home and Away bench players & ratings -->
-            </div>
-          </div>
-        </section>
-
-        
-        <section id="standingsPage" class="game-panel" hidden>
-          <div class="game-heading">
-            <div>
-              <p class="kicker"><span class="kicker-line"></span>LEAGUE TABLE</p>
-              <h2 id="standingsTitle">Standings</h2>
-            </div>
-            <button class="nav-home-btn panel-home-btn" id="standingsBackBtn" type="button"><span>&#8592;</span> BACK TO MATCH</button>
-          </div>
-          
-          <div style="margin: 15px 0;">
-             <button id="btnOpenLeagueStats" type="button" style="width: 100%; padding: 12px; background: rgba(185, 243, 76, 0.1); border: 1px solid var(--green); color: var(--green); font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 700; text-transform: uppercase; border-radius: 8px; cursor: pointer; letter-spacing: 0.05em; transition: background 0.2s;">
-               🏆 VIEW LEAGUE PLAYER STATS
-             </button>
-          </div>
-<div id="standingsContent" style="margin-top: 20px; overflow-x: auto;">
-             <div style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px;">Loading standings...</div>
-          </div>
-        </section>
-
-        <section id="leagueStatsPage" class="game-panel" hidden>
-          <div class="game-heading">
-            <div>
-              <p class="kicker"><span class="kicker-line"></span>LEAGUE LEADERS</p>
-              <h2 id="leagueStatsTitle">Player Stats</h2>
-            </div>
-            <button class="nav-home-btn panel-home-btn" id="leagueStatsBackBtn" type="button"><span>&#8592;</span> BACK TO STANDINGS</button>
-          </div>
-          <div id="leagueStatsContent" style="margin-top: 20px; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
-             <div style="text-align: center; color: var(--dim); font-family: 'DM Mono', monospace; padding: 40px; grid-column: 1 / -1;">Loading player stats...</div>
-          </div>
-        </section>
-
         <section id="historyPanel" class="game-panel" hidden aria-labelledby="historyTitle">
           <div class="game-heading">
             <div>
@@ -1608,9 +1612,9 @@
           <!-- SETUP / CHARACTER CREATION (Shown if no active career) -->
           <div id="flSetupCard" class="fl-setup-card">
             <div class="fl-setup-heading">
-              <span class="fl-setup-badge">⚡ Road to Glory &bull; Age 8 to Retirement</span>
+              <span class="fl-setup-badge">⚡ Road to Glory &bull; Age 6 to Retirement</span>
               <h3>Create Your Footballer</h3>
-              <p>Choose your gender, nationality, and playing position. Every decision shapes your legacy.</p>
+              <p>Start as a 6-year-old kid with big dreams. Your country affects scouting access — every choice shapes your career.</p>
             </div>
 
             <!-- Gender Selection (Male or Female) -->
@@ -1635,26 +1639,29 @@
             <div class="fl-form-group">
               <div class="fl-form-label">
                 <span>02 / Player Name</span>
-                <small style="color:var(--muted)">Your legend's identity</small>
+                <small style="color:var(--muted)">No superstar double-names</small>
               </div>
               <div class="fl-name-row">
-                <input type="text" id="flInputFirstName" class="fl-input" placeholder="First Name (e.g. Leo, Maya)" autocomplete="off" />
-                <input type="text" id="flInputLastName" class="fl-input" placeholder="Last Name (e.g. Silva, Rossi)" autocomplete="off" />
-                <button type="button" id="flBtnDice" class="fl-btn-dice" title="Randomize name"><span>🎲</span> RANDOM</button>
+                <input type="text" id="flInputFirstName" class="fl-input" placeholder="First Name (e.g. Jack, Maya)" autocomplete="off" />
+                <input type="text" id="flInputLastName" class="fl-input" placeholder="Last Name (e.g. Walker, Silva)" autocomplete="off" />
+                <button type="button" id="flBtnDice" class="fl-btn-dice" title="Randomize clean name"><span>🎲</span> RANDOM</button>
               </div>
             </div>
 
             <!-- Nationality / Country -->
             <div class="fl-form-group">
               <div class="fl-form-label">
-                <span>03 / Country & Heritage</span>
-                <small style="color:var(--muted)">World Cup eligibility • 200+ Nations (A–Z)</small>
+                <span>03 / Country &amp; Pro Scouting Odds</span>
+                <small style="color:var(--muted)">Every nation A–Z &bull; Affects pro difficulty</small>
               </div>
               <div class="fl-country-picker-wrap">
                 <button type="button" id="flCountryPickerTrigger" class="fl-country-trigger-btn" aria-haspopup="dialog" aria-expanded="false">
                   <div class="fl-trigger-left">
-                    <span id="flSelectedCountryFlag" class="fl-trigger-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
-                    <span id="flSelectedCountryName" class="fl-trigger-name">England</span>
+                    <span id="flSelectedCountryFlag" class="fl-trigger-flag-box"></span>
+                    <div class="fl-trigger-text-col">
+                      <span id="flSelectedCountryName" class="fl-trigger-name">England</span>
+                      <span id="flSelectedCountryTier" class="fl-country-tier-badge tier-1">★ ELITE PATHWAY • HIGH PRO CHANCE</span>
+                    </div>
                   </div>
                   <span class="fl-trigger-action">CHOOSE FROM A–Z ▾</span>
                 </button>
@@ -1666,15 +1673,15 @@
               <div class="fl-country-modal-card" role="dialog" aria-modal="true" aria-labelledby="flCountryModalTitle">
                 <div class="fl-modal-header">
                   <div class="fl-modal-title-group">
-                    <h3 id="flCountryModalTitle">🌍 Select Your Country</h3>
-                    <p>Every nation in the world from A to Z with official flag emoji</p>
+                    <h3 id="flCountryModalTitle">🌍 Select Your Country (A–Z)</h3>
+                    <p>Every country with its flag &bull; Strong football nations give higher pro odds, underdog nations are a tougher climb!</p>
                   </div>
                   <button type="button" id="flBtnCloseCountryModal" class="fl-modal-close" aria-label="Close country selector">✕</button>
                 </div>
                 
                 <div class="fl-country-modal-search">
                   <span class="fl-modal-search-icon">🔍</span>
-                  <input type="text" id="flCountrySearchInput" class="fl-modal-search-input" placeholder="Type to filter country (e.g. Brazil, Germany, Japan, Nigeria)..." autocomplete="off" />
+                  <input type="text" id="flCountrySearchInput" class="fl-modal-search-input" placeholder="Search any country (e.g. England, Brazil, Zimbabwe, Uganda, Rwanda)..." autocomplete="off" />
                   <button type="button" id="flCountrySearchClear" class="fl-search-clear-btn" hidden aria-label="Clear search">✕</button>
                 </div>
 
@@ -1692,7 +1699,7 @@
             <div class="fl-form-group">
               <div class="fl-form-label">
                 <span>04 / Pitch Position</span>
-                <small style="color:var(--muted)">Role on the pitch</small>
+                <small style="color:var(--muted)">Includes LB &amp; RB</small>
               </div>
               <div class="fl-select-grid" id="flPositionList">
                 <!-- Dynamically populated from POSITIONS -->
@@ -1700,7 +1707,7 @@
             </div>
 
             <button type="button" id="flBtnStartCareer" class="fl-btn-start">
-              <span>⚽ START YOUR FOOTBALL LIFE</span>
+              <span>⚽ START YOUR FOOTBALL LIFE (AGE 6)</span>
               <span>↗</span>
             </button>
           </div>
@@ -1717,31 +1724,42 @@
                     <span id="flPlayerGenderBadge" class="fl-gender-badge fl-male">♂ MALE</span>
                   </h3>
                   <div class="fl-meta-row">
-                    <span>AGE: <b id="flPlayerAge">8 y/o</b></span>
-                    <span>NATION: <b id="flPlayerNation">🇧🇷 Brazil</b></span>
+                    <span>AGE: <b id="flPlayerAge">6 y/o</b></span>
+                    <span>NATION: <b id="flPlayerNation" class="fl-inline-nation">England</b></span>
                     <span>POS: <b id="flPlayerPos">ST</b></span>
                     <span>CLUB: <span id="flPlayerClub" class="fl-meta-club">Street Cages FC</span></span>
+                  </div>
+                  <div class="fl-career-stage-bar" id="flCareerStageBar">
+                    <span id="flCareerStageBadge" class="fl-stage-pill">🌱 GRASSROOTS KID</span>
+                    <span id="flProOddsText" class="fl-pro-odds-text">Pro Pathway: High</span>
                   </div>
                 </div>
               </div>
               <div class="fl-profile-right">
                 <div class="fl-stat-pill-label">OVERALL RATING</div>
-                <div id="flPlayerOvr" class="fl-stat-pill-ovr">50</div>
-                <div class="fl-stat-wealth">💰 <span id="flPlayerWealth">€50</span></div>
-                <small style="color:var(--muted);font-size:10px;" id="flPlayerWage">Unpaid (Youth)</small>
+                <div id="flPlayerOvr" class="fl-stat-pill-ovr">14</div>
+                <div class="fl-stat-wealth">💰 <span id="flPlayerWealth">€20</span></div>
+                <small style="color:var(--muted);font-size:10px;" id="flPlayerWage">Pocket Money (Youth)</small>
               </div>
             </div>
 
-            <!-- Core Stat Bars (BitLife Style) -->
+            <!-- Core Stat Bars with Clear Explanations -->
             <div class="fl-stats-grid">
               <div class="fl-stat-box">
                 <div class="fl-stat-header">
-                  <span>⚽ OVR RATING</span>
-                  <span id="flValOvr">50</span>
+                  <span>⚽ OVR SKILL</span>
+                  <span id="flValOvr">14 / 99</span>
                 </div>
                 <div class="fl-progress-track">
-                  <div id="flBarOvr" class="fl-progress-fill fl-fill-ovr" style="width: 50%;"></div>
+                  <div id="flBarOvr" class="fl-progress-fill fl-fill-ovr" style="width: 14%;"></div>
                 </div>
+                <div class="fl-xp-mini-row">
+                  <span class="fl-xp-label">Training XP: <b id="flValXp">0/100</b></span>
+                  <div class="fl-xp-track">
+                    <div id="flBarXp" class="fl-xp-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+                <p class="fl-stat-explain">Your football skill (1–99). Starts ~14 at age 6. Reach 100 XP or level up naturally each year to grow!</p>
               </div>
 
               <div class="fl-stat-box">
@@ -1752,6 +1770,7 @@
                 <div class="fl-progress-track">
                   <div id="flBarFitness" class="fl-progress-fill fl-fill-fitness" style="width: 90%;"></div>
                 </div>
+                <p class="fl-stat-explain">Stamina &amp; body energy. Training drains fitness. Under 25% risks injuries! Rest &amp; recovery restore it.</p>
               </div>
 
               <div class="fl-stat-box">
@@ -1762,16 +1781,18 @@
                 <div class="fl-progress-track">
                   <div id="flBarMorale" class="fl-progress-fill fl-fill-morale" style="width: 85%;"></div>
                 </div>
+                <p class="fl-stat-explain">Confidence &amp; happiness. High morale boosts match form &amp; XP gains. Bad drama drops your confidence.</p>
               </div>
 
               <div class="fl-stat-box">
                 <div class="fl-stat-header">
                   <span>⭐ FAME</span>
-                  <span id="flValFame">5%</span>
+                  <span id="flValFame">0%</span>
                 </div>
                 <div class="fl-progress-track">
-                  <div id="flBarFame" class="fl-progress-fill fl-fill-fame" style="width: 5%;"></div>
+                  <div id="flBarFame" class="fl-progress-fill fl-fill-fame" style="width: 0%;"></div>
                 </div>
+                <p class="fl-stat-explain">How well scouts &amp; fans know you. Big clubs &amp; pro scouts notice players with rising Fame.</p>
               </div>
             </div>
 
@@ -1783,32 +1804,36 @@
             <!-- Controls & Actions -->
             <div class="fl-controls-bar">
               <button type="button" id="flBtnAge" class="fl-btn-age">
-                <span>➕ AGE (NEXT SEASON)</span>
+                <span>➕ AGE (NEXT YEAR / SEASON)</span>
                 <span>⚽</span>
               </button>
 
               <div class="fl-actions-grid">
                 <button type="button" id="flActTrain" class="fl-action-btn">
                   <span class="fl-act-icon">⚽</span>
-                  <span>TRAIN EXTRA</span>
+                  <span>TRAINING</span>
+                  <small id="flTrainLeftBadge" class="fl-act-sub">3 left this year</small>
                 </button>
                 <button type="button" id="flActManager" class="fl-action-btn">
                   <span class="fl-act-icon">👔</span>
                   <span>TALK COACH</span>
+                  <small class="fl-act-sub">Role &amp; advice</small>
                 </button>
                 <button type="button" id="flActAgent" class="fl-action-btn">
                   <span class="fl-act-icon">💼</span>
-                  <span>AGENT & MOVE</span>
+                  <span>SCOUTS &amp; MOVES</span>
+                  <small class="fl-act-sub">Trials &amp; transfers</small>
                 </button>
                 <button type="button" id="flActLifestyle" class="fl-action-btn">
                   <span class="fl-act-icon">🛍️</span>
-                  <span>LIFESTYLE</span>
+                  <span>LIFE &amp; SHOP</span>
+                  <small class="fl-act-sub">Off-pitch choices</small>
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- DECISION MODAL (Popup) -->
+          <!-- DECISION & OUTCOME POPUP MODAL -->
           <div id="flModalOverlay" class="fl-modal-overlay" hidden>
             <div class="fl-modal-card">
               <div class="fl-modal-top">
@@ -1821,6 +1846,12 @@
               <p id="flModalStory" class="fl-modal-story">Scenario text...</p>
               <div id="flModalChoices" class="fl-modal-choices">
                 <!-- Choice buttons populated here -->
+              </div>
+              <div id="flModalOutcomeBox" class="fl-modal-outcome-box" hidden>
+                <div id="flOutcomeVerdict" class="fl-outcome-verdict">POSITIVE RESULT</div>
+                <p id="flOutcomeText" class="fl-outcome-text"></p>
+                <div id="flOutcomeDeltas" class="fl-outcome-deltas"></div>
+                <button type="button" id="flBtnModalContinue" class="fl-btn-continue">CONTINUE ➔</button>
               </div>
             </div>
           </div>
@@ -1868,8 +1899,6 @@
             </button>
           </div>
         </section>
-        <div class="landing-footer"><span>LINEUP / FOOTMOB EXPERIENCE</span><span>BUILT FOR THE LOVE OF THE GAME <b>✦</b></span></div>
-      </section>
 
       <!-- DEDICATED FULL-PAGE TEAM SCREEN (100% STANDALONE SCREEN) -->
       <section id="teamPage" class="team-page-screen" hidden>
@@ -2188,9 +2217,9 @@
 
     </main>
     <script src="who-am-i-data.js?v=1"></script>
-    <script src="app.js?v=57"></script>
-    <script src="football-life.js?v=1"></script>
-    <script src="footy-grid.js?v=1"></script>
+    <script src="app.js?v=59"></script>
+    <script src="football-life.js?v=2"></script>
+    <script src="footy-grid.js?v=2"></script>
   </body>
 </html>
 

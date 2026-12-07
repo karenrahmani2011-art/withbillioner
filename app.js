@@ -777,7 +777,7 @@ const aliases = {
   'robinho': 'robinho',
   'the emperor': 'adriano',
   'adriano imperador': 'adriano',
-  'l'imperatore': 'adriano',
+  "l'imperatore": 'adriano',
   'cesar': 'julio cesar',
   'julio cesar soares': 'julio cesar',
   'dida': 'dida',
@@ -879,7 +879,7 @@ const localDetails = {
   'raphinha': { nationality: 'Brazil', position: 'Forward', age: 29, shirtNumber: 11 },
   'darwin nunez': { nationality: 'Uruguay', position: 'Forward', age: 26, shirtNumber: 9 },
   'robin van persie': { nationality: 'Netherlands', position: 'Forward', age: 42, shirtNumber: 11 },
-  'arjen robben': { nationality: 'Netherlands', position: 'Forward', age: 42, shirtNumber: 10 }
+  'arjen robben': { nationality: 'Netherlands', position: 'Forward', age: 42, shirtNumber: 10 },
   'ronaldo nazario': { nationality: 'Brazil', position: 'Forward', age: 49, shirtNumber: 9, photo: 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/1045.png&w=350&h=254' },
   'zinedine zidane': { nationality: 'France', position: 'Midfielder', age: 53, shirtNumber: 5, photo: 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/1000.png&w=350&h=254' },
   'diego maradona': { nationality: 'Argentina', position: 'Forward', age: 60, shirtNumber: 10, photo: 'https://a.espncdn.com/combiner/i?img=/i/headshots/soccer/players/full/1044.png&w=350&h=254' },
@@ -1598,12 +1598,69 @@ function updateFavoriteButton(player) {
   button.innerHTML = `${saved ? '★ SAVED TO FAVORITES' : '☆ ADD TO FAVORITES'} <span>${saved ? '✓' : '+'}</span>`;
 }
 
+const STANDALONE_PANEL_IDS = [
+  'gamePanel',
+  'clueGamePanel',
+  'footyGridPanel',
+  'favoritesPanel',
+  'funFactsPanel',
+  'dreamTeamPanel',
+  'twoPlayerPanel',
+  'battlePanel',
+  'guessLineupPanel',
+  'whatIfPanel',
+  'historyPanel',
+  'footballLifePanel',
+  'teamPage'
+];
+
+function hideAllSubPanels(exceptEl = null) {
+  STANDALONE_PANEL_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el !== exceptEl) el.hidden = true;
+  });
+  ['matchDetailsPage', 'lineupsPage', 'standingsPage', 'leagueStatsPage'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el && el !== exceptEl) el.hidden = true;
+  });
+}
+
+function openStandalonePanel(panelOrId, options = {}) {
+  const panel = typeof panelOrId === 'string' ? document.getElementById(panelOrId) : panelOrId;
+  if (!panel) return;
+
+  if (landing) landing.hidden = true;
+  if (careerPage) careerPage.hidden = true;
+  hideAllSubPanels(panel);
+
+  if (options.hideBottomNav !== false) {
+    const bNav = document.getElementById('mobileBottomNav');
+    if (bNav) bNav.style.display = 'none';
+  }
+
+  panel.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+function closeStandalonePanel(returnTab = 'games') {
+  hideAllSubPanels(null);
+  const bNav = document.getElementById('mobileBottomNav');
+  if (bNav) bNav.style.display = '';
+
+  if (returnTab) {
+    switchMainTab(returnTab);
+  } else {
+    if (landing) landing.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+}
+
+window.openStandalonePanel = openStandalonePanel;
+window.closeStandalonePanel = closeStandalonePanel;
+
 function showFavorites() {
-  favoritesPanel.hidden = !favoritesPanel.hidden;
-  if (gamePanel) gamePanel.hidden = true;
-  if (clueGamePanel) clueGamePanel.hidden = true;
   updateFavoritesPanel();
-  if (!favoritesPanel.hidden) favoritesPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  openStandalonePanel(favoritesPanel);
 }
 
 function switchMainTab(tabName) {
@@ -1627,46 +1684,26 @@ function switchMainTab(tabName) {
   }
 
   if (tabName === 'history') {
-    document.getElementById('historyButton')?.click();
+    if (typeof openHistoryPage === 'function') {
+      openHistoryPage();
+    }
     return;
   }
 
   // Restore main landing visibility
-  careerPage.hidden = true;
-  landing.hidden = false;
+  if (careerPage) careerPage.hidden = true;
+  if (landing) landing.hidden = false;
   const landingContent = document.querySelector('.landing-content');
   if (landingContent) landingContent.hidden = false;
+  const landingFooter = document.querySelector('.landing-footer');
+  if (landingFooter) landingFooter.hidden = false;
+  const radar = document.getElementById('matchdayRadar');
+  if (radar) radar.hidden = false;
+  const bNav = document.getElementById('mobileBottomNav');
+  if (bNav) bNav.style.display = '';
 
   // Hide standalone sub-panels
-  if (gamePanel) gamePanel.hidden = true;
-  if (clueGamePanel) clueGamePanel.hidden = true;
-  if (favoritesPanel) favoritesPanel.hidden = true;
-  const funFacts = document.getElementById('funFactsPanel');
-  if (funFacts) funFacts.hidden = true;
-  const dreamTeam = document.getElementById('dreamTeamPanel');
-  if (dreamTeam) dreamTeam.hidden = true;
-  const twoPlayer = document.getElementById('twoPlayerPanel');
-  if (twoPlayer) twoPlayer.hidden = true;
-  const battle = document.getElementById('battlePanel');
-  if (battle) battle.hidden = true;
-  const guessLineup = document.getElementById('guessLineupPanel');
-  if (guessLineup) guessLineup.hidden = true;
-  const matchDetails = document.getElementById('matchDetailsPage');
-  if (matchDetails) matchDetails.hidden = true;
-  const lineups = document.getElementById('lineupsPage');
-  if (lineups) lineups.hidden = true;
-  const standings = document.getElementById('standingsPage');
-  if (standings) standings.hidden = true;
-  const leagueStats = document.getElementById('leagueStatsPage');
-  if (leagueStats) leagueStats.hidden = true;
-  const history = document.getElementById('historyPanel');
-  if (history) history.hidden = true;
-  const teamPage = document.getElementById('teamPage');
-  if (teamPage) teamPage.hidden = true;
-  const footballLife = document.getElementById('footballLifePanel');
-  if (footballLife) footballLife.hidden = true;
-  const whatIf = document.getElementById('whatIfPanel');
-  if (whatIf) whatIf.hidden = true;
+  hideAllSubPanels(null);
 
   const tabMatches = document.getElementById('tabMatches');
   const tabTables = document.getElementById('tabTables');
@@ -1683,21 +1720,20 @@ function switchMainTab(tabName) {
     }
   }
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 function showCareerPage(activeTab = 'careers') {
-  landing.hidden = true;
-  careerPage.hidden = false;
-  const teamPage = document.getElementById('teamPage');
-  if (teamPage) teamPage.hidden = true;
+  if (landing) landing.hidden = true;
+  hideAllSubPanels(null);
+  if (careerPage) careerPage.hidden = false;
   document.querySelectorAll('.fotmob-tab-btn, .bottom-nav-item').forEach((btn) => {
     if (btn.dataset.tab === activeTab) btn.classList.add('is-active');
     else btn.classList.remove('is-active');
   });
   const bNav = document.getElementById('mobileBottomNav');
   if (bNav) bNav.style.display = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'instant' });
   setTimeout(() => document.getElementById('playerSearch')?.focus(), 250);
 }
 
@@ -1781,31 +1817,13 @@ function chooseGamePlayer() {
 }
 
 function startGuessGame() {
-  if (landing) landing.hidden = true;
-  if (careerPage) careerPage.hidden = true;
-  if (teamPage) teamPage.hidden = true;
-  if (clueGamePanel) clueGamePanel.hidden = true;
-  if (favoritesPanel) favoritesPanel.hidden = true;
-  
-  if (gamePanel) gamePanel.hidden = false;
-  
-  const bNav = document.getElementById('mobileBottomNav');
-  if (bNav) bNav.style.display = 'none';
-  
-  window.scrollTo({ top: 0, behavior: 'instant' });
+  openStandalonePanel(gamePanel);
   chooseGamePlayer();
-  setTimeout(() => gameGuessInput?.focus(), 250);
+  setTimeout(() => gameGuessInput?.focus(), 200);
 }
 
 function exitGuessGame() {
-  if (gamePanel) gamePanel.hidden = true;
-  if (landing) landing.hidden = false;
-  
-  const bNav = document.getElementById('mobileBottomNav');
-  if (bNav) bNav.style.display = '';
-  
-  switchMainTab('games');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  closeStandalonePanel('games');
 }
 
 function checkGuess(event) {
@@ -2207,17 +2225,10 @@ function revealCluePlayer() {
 }
 
 function startClueGame() {
-  if (clueGamePanel.hidden) {
-    clueGamePanel.hidden = false;
-    if (gamePanel) gamePanel.hidden = true;
-    if (favoritesPanel) favoritesPanel.hidden = true;
-    if (!clueTarget) chooseCluePlayer();
-    updateClueStatsDisplay();
-    clueGamePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => clueGuessInput?.focus(), 350);
-  } else {
-    clueGamePanel.hidden = true;
-  }
+  if (!clueTarget) chooseCluePlayer();
+  updateClueStatsDisplay();
+  openStandalonePanel(clueGamePanel);
+  setTimeout(() => clueGuessInput?.focus(), 200);
 }
 
 function updateClueSuggestions() {
@@ -2336,11 +2347,9 @@ favoritesList?.addEventListener('click', (event) => {
   if (!item) return;
   const player = favorites[Number(item.dataset.favoriteIndex)];
   if (!player) return;
-  landing.hidden = true;
-  careerPage.hidden = false;
+  showCareerPage('careers');
   input.value = `${player.first} ${player.last}`;
   renderPlayer(player);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 updateFavoritesPanel();
 updateClueStatsDisplay();
@@ -2352,7 +2361,9 @@ clueStreakDisplay?.parentElement?.style.setProperty('cursor', 'pointer');
 document.querySelector('#careerPage .logo')?.addEventListener('click', showLandingPage);
 document.querySelector('#careerHomeButton')?.addEventListener('click', showLandingPage);
 document.querySelector('#footerHomeButton')?.addEventListener('click', showLandingPage);
-document.querySelectorAll('.panel-home-btn').forEach(btn => btn.addEventListener('click', showLandingPage));
+document.querySelector('#clueGamePanel .panel-home-btn')?.addEventListener('click', () => closeStandalonePanel('games'));
+document.querySelector('#favoritesPanel .panel-home-btn')?.addEventListener('click', () => closeStandalonePanel('matches'));
+document.querySelector('#teamHomeBtn')?.addEventListener('click', () => closeStandalonePanel('matches'));
 
 function formatTransferDate(date) {
   if (!date) return 'DATE NOT LISTED';
@@ -3036,21 +3047,13 @@ function applyManagerSelection(manager) {
 // Navigation & Activation
 if (dreamTeamButton) {
   dreamTeamButton.addEventListener('click', () => {
-    if (typeof gamePanel !== 'undefined' && gamePanel) gamePanel.hidden = true;
-    if (typeof clueGamePanel !== 'undefined' && clueGamePanel) clueGamePanel.hidden = true;
-    if (typeof favoritesPanel !== 'undefined' && favoritesPanel) favoritesPanel.hidden = true;
-    
-    if (dreamTeamPanel) {
-      dreamTeamPanel.hidden = false;
-      dreamTeamPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    openStandalonePanel(dreamTeamPanel);
   });
 }
 
-if (dtHomeBtns) {
-  dtHomeBtns.forEach(btn => btn.addEventListener('click', () => {
-    if (dreamTeamPanel) dreamTeamPanel.hidden = true;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+if (dreamTeamPanel) {
+  dreamTeamPanel.querySelectorAll('.dt-home-btn').forEach(btn => btn.addEventListener('click', () => {
+    closeStandalonePanel('games');
   }));
 }
 
@@ -5099,19 +5102,7 @@ let tpIsActive = false;
 
 if (twoPlayerGameButton) {
   twoPlayerGameButton.addEventListener('click', () => {
-    document.querySelector('.landing-content').hidden = true;
-    document.querySelector('.landing-orbit').hidden = true;
-    document.querySelector('.landing-footer').hidden = true;
-    
-    // Hide other panels
-    document.getElementById('gamePanel').hidden = true;
-    document.getElementById('clueGamePanel').hidden = true;
-    document.getElementById('favoritesPanel').hidden = true;
-    document.getElementById('dreamTeamPanel').hidden = true;
-
-    const bNav = document.getElementById('mobileBottomNav');
-    if (bNav) bNav.style.display = 'none';
-    twoPlayerPanel.hidden = false;
+    openStandalonePanel(twoPlayerPanel);
     tpScore1 = 0;
     tpScore2 = 0;
     tpScore1Display.textContent = tpScore1;
@@ -5122,12 +5113,7 @@ if (twoPlayerGameButton) {
 
 if (tpHomeBtn) {
   tpHomeBtn.addEventListener('click', () => {
-    const bNav = document.getElementById('mobileBottomNav');
-    if (bNav) bNav.style.display = '';
-    twoPlayerPanel.hidden = true;
-    document.querySelector('.landing-content').hidden = false;
-    document.querySelector('.landing-orbit').hidden = false;
-    document.querySelector('.landing-footer').hidden = false;
+    closeStandalonePanel('games');
   });
 }
 
@@ -5361,33 +5347,15 @@ const funFactsResults = document.querySelector('#funFactsResults');
 
 if (funFactsButton) {
   funFactsButton.addEventListener('click', () => {
-    document.querySelector('.landing-content').hidden = true;
-    const orbit = document.querySelector('.landing-orbit');
-    if(orbit) orbit.hidden = true;
-    const footer = document.querySelector('.landing-footer');
-    if(footer) footer.hidden = true;
-    
-    // also hide matchday radar if present
-    const radar = document.getElementById('matchdayRadar');
-    if(radar) radar.hidden = true;
-
-    funFactsPanel.hidden = false;
-    funFactsInput.focus();
+    openStandalonePanel(funFactsPanel);
+    setTimeout(() => funFactsInput?.focus(), 150);
   });
 }
 
 const factsHomeBtn = funFactsPanel?.querySelector('.panel-home-btn');
 if (factsHomeBtn) {
   factsHomeBtn.addEventListener('click', () => {
-    funFactsPanel.hidden = true;
-    document.querySelector('.landing-content').hidden = false;
-    const orbit = document.querySelector('.landing-orbit');
-    if(orbit) orbit.hidden = false;
-    const footer = document.querySelector('.landing-footer');
-    if(footer) footer.hidden = false;
-    
-    const radar = document.getElementById('matchdayRadar');
-    if(radar) radar.hidden = false;
+    closeStandalonePanel('games');
   });
 }
 
@@ -6063,6 +6031,7 @@ async function openMatchPage(matchId, leagueCode) {
   radar.hidden = true;
   document.getElementById('lineupsPage').hidden = true;
   page.hidden = false;
+  window.scrollTo({ top: 0, behavior: 'instant' });
 
   // Placeholder while loading detailed summary
   if (baseMatch && content) {
@@ -7939,54 +7908,31 @@ const historyPanel = document.getElementById('historyPanel');
 const historyHomeBtn = document.getElementById('historyHomeBtn');
 const historyTimeline = document.getElementById('historyTimeline');
 
-if (historyBtn && historyPanel) {
-  historyBtn.addEventListener('click', () => {
-    const landingContent = document.querySelector('.landing-content');
-    const orbit = document.querySelector('.landing-orbit');
-    const footer = document.querySelector('.landing-footer');
-    const radar = document.getElementById('matchdayRadar');
-    
-    // Hide landing
-    if (landingContent) landingContent.hidden = true;
-    if (orbit) orbit.hidden = true;
-    if (footer) footer.hidden = true;
-    if (radar) radar.hidden = true;
-    
-    // Show history panel
-    historyPanel.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+function openHistoryPage() {
+  if (!historyPanel) return;
+  openStandalonePanel(historyPanel, { hideBottomNav: false });
 
-    // Render timeline if empty
-      if (historyTimeline.children.length === 0) {
-        historyTimeline.innerHTML = footballHistory.map((evt, index) => `
-          <div class="timeline-item" style="opacity:0; animation: rise 0.6s forwards ease; position: relative; margin-bottom: 40px; border: 1px solid var(--green); background: rgba(185,243,76,0.04); padding: 25px; border-radius: 4px; text-align: center;">
-            ${index !== footballHistory.length - 1 ? '<div style="position: absolute; left: 50%; bottom: -40px; width: 1px; height: 40px; background: var(--green); opacity: 0.5;"></div>' : ''}
-            <div class="timeline-club" style="color: var(--green); font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 0.1em; margin-bottom: 8px;">[ ${evt.year} ]</div>
-            <div class="timeline-role" style="font-size: 22px; color: #fff; font-weight: bold; font-family: 'Space Grotesk', sans-serif; margin-bottom: 12px; letter-spacing: -0.02em;">${evt.title}</div>
-            <div class="timeline-stats" style="color: var(--muted); line-height: 1.6; font-size: 15px;">${evt.desc}</div>
-          </div>
-        `).join('');
-        
-        // Stagger animation
-      const items = historyTimeline.querySelectorAll('.timeline-item');
-      items.forEach((item, index) => {
-        item.style.animationDelay = `${index * 0.1}s`;
-      });
-    }
-  });
+  // Render timeline if empty
+  if (historyTimeline && historyTimeline.children.length === 0) {
+    historyTimeline.innerHTML = footballHistory.map((evt, index) => `
+      <div class="timeline-item" style="opacity:0; animation: rise 0.6s forwards ease; position: relative; margin-bottom: 40px; border: 1px solid var(--green); background: rgba(185,243,76,0.04); padding: 25px; border-radius: 4px; text-align: center;">
+        ${index !== footballHistory.length - 1 ? '<div style="position: absolute; left: 50%; bottom: -40px; width: 1px; height: 40px; background: var(--green); opacity: 0.5;"></div>' : ''}
+        <div class="timeline-club" style="color: var(--green); font-family: 'DM Mono', monospace; font-size: 14px; letter-spacing: 0.1em; margin-bottom: 8px;">[ ${evt.year} ]</div>
+        <div class="timeline-role" style="font-size: 22px; color: #fff; font-weight: bold; font-family: 'Space Grotesk', sans-serif; margin-bottom: 12px; letter-spacing: -0.02em;">${evt.title}</div>
+        <div class="timeline-stats" style="color: var(--muted); line-height: 1.6; font-size: 15px;">${evt.desc}</div>
+      </div>
+    `).join('');
 
+    const items = historyTimeline.querySelectorAll('.timeline-item');
+    items.forEach((item, index) => {
+      item.style.animationDelay = `${index * 0.1}s`;
+    });
+  }
+}
+
+if (historyHomeBtn && historyPanel) {
   historyHomeBtn.addEventListener('click', () => {
-    const landingContent = document.querySelector('.landing-content');
-    const orbit = document.querySelector('.landing-orbit');
-    const footer = document.querySelector('.landing-footer');
-    const radar = document.getElementById('matchdayRadar');
-
-    historyPanel.hidden = true;
-    if (landingContent) landingContent.hidden = false;
-    if (orbit) orbit.hidden = false;
-    if (footer) footer.hidden = false;
-    if (radar) radar.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    closeStandalonePanel('matches');
   });
 }
 
@@ -10379,30 +10325,14 @@ function initStatBattleFeature() {
 
   // Open Stat Battle
   statBattleButton.addEventListener("click", () => {
-    document.querySelector(".landing-content").hidden = true;
-    const orbit = document.querySelector(".landing-orbit");
-    if (orbit) orbit.hidden = true;
-    const footer = document.querySelector(".landing-footer");
-    if (footer) footer.hidden = true;
-    const radar = document.getElementById("matchdayRadar");
-    if (radar) radar.hidden = true;
-
-    battlePanel.hidden = false;
+    openStandalonePanel(battlePanel);
     renderStatBattle(input1.value || "lionel messi", input2.value || "cristiano ronaldo");
-    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // Home button
   if (battleHomeBtn) {
     battleHomeBtn.addEventListener("click", () => {
-      battlePanel.hidden = true;
-      document.querySelector(".landing-content").hidden = false;
-      const orbit = document.querySelector(".landing-orbit");
-      if (orbit) orbit.hidden = false;
-      const footer = document.querySelector(".landing-footer");
-      if (footer) footer.hidden = false;
-      const radar = document.getElementById("matchdayRadar");
-      if (radar) radar.hidden = false;
+      closeStandalonePanel('games');
     });
   }
 
@@ -12210,33 +12140,18 @@ const GuessLineupGame = {
 
     document.querySelectorAll(".gl-home-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const panel = document.getElementById("guessLineupPanel");
-        if (panel) panel.hidden = true;
-        switchMainTab("games");
+        closeStandalonePanel("games");
       });
     });
   },
 
   openGamePanel() {
-    if (typeof gamePanel !== 'undefined' && gamePanel) gamePanel.hidden = true;
-    if (typeof clueGamePanel !== 'undefined' && clueGamePanel) clueGamePanel.hidden = true;
-    if (typeof favoritesPanel !== 'undefined' && favoritesPanel) favoritesPanel.hidden = true;
-    const funFacts = document.getElementById("funFactsPanel");
-    if (funFacts) funFacts.hidden = true;
-    const dreamTeam = document.getElementById("dreamTeamPanel");
-    if (dreamTeam) dreamTeam.hidden = true;
-    const twoPlayer = document.getElementById("twoPlayerPanel");
-    if (twoPlayer) twoPlayer.hidden = true;
-    const battle = document.getElementById("battlePanel");
-    if (battle) battle.hidden = true;
-
     const panel = document.getElementById("guessLineupPanel");
     if (panel) {
-      panel.hidden = false;
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      openStandalonePanel(panel);
       setTimeout(() => {
         document.getElementById("glGuessInput")?.focus();
-      }, 300);
+      }, 200);
     }
   },
 
@@ -13548,7 +13463,7 @@ const AiAnalysisEngine = {
     // 4. Tactical MVP
     let mvpName = 'Key Tactical Operator';
     if (goals.length > 0) {
-      const match = goals[0].text.match(/^([A-Za-zÀ-ÿ\s\.\-]+)\s+(?:Goal|scores|penalty)/i);
+      const match = goals[0].text.match(/^([A-Za-z\u00C0-\u00FF\s.\-]+)\s+(?:Goal|scores|penalty)/i);
       if (match && match[1]) mvpName = match[1].trim();
     }
     const tacticalMvp = {
@@ -14808,13 +14723,9 @@ document.getElementById('teamBackBtn')?.addEventListener('click', () => {
   const landing = document.getElementById('landing');
 
   if (teamPreviousOrigin === 'football-life') {
-    if (landing) landing.hidden = false;
     const footballLifePanel = document.getElementById('footballLifePanel');
     if (footballLifePanel) {
-      document.querySelectorAll('.game-panel').forEach(p => { p.hidden = true; });
-      footballLifePanel.hidden = false;
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      footballLifePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      openStandalonePanel(footballLifePanel);
       return;
     }
   } else if (teamPreviousOrigin === 'match') {
@@ -15216,10 +15127,7 @@ const WhatIfEngine = {
     // Navigation Home Buttons
     document.querySelectorAll('.whatif-home-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const panel = document.getElementById('whatIfPanel');
-        if (panel) panel.hidden = true;
-        switchMainTab('games');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        closeStandalonePanel('games');
       });
     });
 
@@ -15243,30 +15151,7 @@ const WhatIfEngine = {
   },
 
   openGamePanel() {
-    const panelsToHide = [
-      'gamePanel',
-      'clueGamePanel',
-      'favoritesPanel',
-      'funFactsPanel',
-      'dreamTeamPanel',
-      'twoPlayerPanel',
-      'battlePanel',
-      'guessLineupPanel',
-      'footballLifePanel',
-      'footyGridPanel',
-      'teamPage',
-      'historyPanel'
-    ];
-    panelsToHide.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.hidden = true;
-    });
-
-    const panel = document.getElementById('whatIfPanel');
-    if (panel) {
-      panel.hidden = false;
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    window.location.href = 'whatif.html';
   },
 
   switchMode(mode) {
@@ -15729,7 +15614,7 @@ const MasterStreak = {
         document.getElementById("footyGridGameBtn")?.click();
         break;
       case "careerRiddle":
-        document.getElementById("playButton")?.click();
+        document.getElementById("clueGameButton")?.click();
         break;
       case "whatIf":
         document.getElementById("whatIfGameBtn")?.click();
@@ -16027,3 +15912,19 @@ if (document.readyState === "loading") {
 
 document.addEventListener("DOMContentLoaded", () => { if (typeof setupLineupViewToggle === "function") setupLineupViewToggle(); });
 if (typeof setupLineupViewToggle === "function") setupLineupViewToggle();
+
+// Support direct return links such as index.html?tab=games from standalone pages like whatif.html
+(function syncInitialTabFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const requestedTab = params.get('tab');
+    if (requestedTab && typeof switchMainTab === 'function') {
+      const applyRequestedTab = () => switchMainTab(requestedTab);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', applyRequestedTab);
+      } else {
+        applyRequestedTab();
+      }
+    }
+  } catch (e) {}
+})();

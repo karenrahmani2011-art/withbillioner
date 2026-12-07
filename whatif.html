@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta name="description" content="What If? Football Time Machine — Interactive branching timelines, good vs bad scenario explorer, and AI football analyst." />
+    <meta name="theme-color" content="#0b1210" />
+    <title>What If? Time Machine — Lineup Football</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=55" />
+    <link rel="stylesheet" href="streak.css?v=55" />
+    <link rel="stylesheet" href="whatif.css?v=55" />
+  </head>
+  <body>
+    <div class="pitch-lines" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Dedicated Standalone Top Navigation -->
+    <header class="whatif-standalone-topbar">
+      <div class="whatif-topbar-inner">
+        <div class="whatif-topbar-left">
+          <a href="index.html?tab=games" class="whatif-back-home-btn" id="whatIfBackHomeBtn">
+            <span>←</span> BACK TO HOME
+          </a>
+          <a href="index.html" class="whatif-brand-mini" aria-label="Lineup Home">
+            <span class="logo-mark">L</span>
+            <span>LINEUP<span class="logo-dot">.</span></span>
+          </a>
+        </div>
+
+        <div class="whatif-topbar-right">
+          <div class="nav-streak-pill" id="whatIfTopStreakPill" title="Complete a full What If simulation to grow your daily streak">
+            <span class="st-flame-icon">🔥</span>
+            <span class="st-count" id="whatIfNavStreakCount">0</span>
+            <span class="st-label" id="whatIfNavStreakLabel">STREAK</span>
+          </div>
+          <button type="button" class="theme-toggle whatif-theme-btn" id="whatIfThemeToggle" aria-label="Switch visual theme">
+            <span class="theme-toggle-icon">☾</span>
+            <span class="theme-toggle-label">DARK</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="whatif-page-shell">
+      <!-- Dedicated Matchday Streak Status Strip -->
+      <div class="game-streak-pill-wrap">
+        <div class="game-streak-pill" id="whatIfGameStreakPill" title="Complete any full What-If simulation to keep your Matchday Flame alive">
+          <div class="game-streak-left">
+            <div class="game-streak-icon-box">
+              <span class="st-flame-icon">🔥</span>
+            </div>
+            <div class="game-streak-meta">
+              <div class="game-streak-count-row">
+                <span class="st-val-count">0</span> DAY STREAK
+              </div>
+              <span class="game-streak-tier-tag">MATCHDAY SPARK</span>
+            </div>
+          </div>
+          <div class="game-streak-status-badge is-pending">
+            <span class="st-status-icon">⚡</span>
+            <span class="st-status-text">COMPLETE SIMULATION FOR +1 STREAK</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Banner -->
+      <section class="whatif-hero-banner">
+        <div class="whatif-hero-copy">
+          <p class="kicker"><span class="kicker-line"></span>PARALLEL FOOTBALL UNIVERSE ENGINE</p>
+          <h1>What If? <span>Time Machine</span></h1>
+          <p class="whatif-hero-sub">
+            Don't just guess trivia — <strong>change football history</strong> and see what actually happens. Play interactive branching stories where your choices reshape clubs, explore good &amp; bad domino effects, or test your own custom scenario with our AI football analyst.
+          </p>
+        </div>
+        <div class="whatif-hero-stats">
+          <div class="whatif-stat-chip">
+            <span class="whatif-stat-chip-label">SIMULATIONS DONE</span>
+            <strong id="whatIfCompletedCount">0</strong>
+          </div>
+          <div class="whatif-stat-chip">
+            <span class="whatif-stat-chip-label">EXPLORED TIMELINES</span>
+            <strong id="whatIfTimelinesCount">0 / 8</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two Core Game Opportunities + Upgraded AI Custom Simulator -->
+      <section class="whatif-mode-cards" aria-label="Choose your What If experience">
+        <button type="button" class="whatif-mode-card is-active" data-mode="branch">
+          <div class="whatif-mode-card-top">
+            <span class="whatif-mode-icon">🔀</span>
+            <span class="whatif-mode-badge">OPPORTUNITY 1</span>
+          </div>
+          <h3>Choose Your Timeline</h3>
+          <p>Step into the moment, press <strong>YES</strong> or pick an alternate club, and make tactical &amp; transfer decisions across 3 chapters.</p>
+        </button>
+
+        <button type="button" class="whatif-mode-card" data-mode="explorer">
+          <div class="whatif-mode-card-top">
+            <span class="whatif-mode-icon">⚡</span>
+            <span class="whatif-mode-badge">OPPORTUNITY 2</span>
+          </div>
+          <h3>Scenario Explorer &amp; Verdict</h3>
+          <p>Trigger a historical <strong>What If</strong>, inspect both the amazing highs and hidden bad risks, then vote: Right Choice or Mistake?</p>
+        </button>
+
+        <button type="button" class="whatif-mode-card" data-mode="custom">
+          <div class="whatif-mode-card-top">
+            <span class="whatif-mode-icon">🤖</span>
+            <span class="whatif-mode-badge is-ai">AI ANALYST</span>
+          </div>
+          <h3>Custom AI What-If</h3>
+          <p>Pick any player + club + year — or write your own wild football question — and let the analyst break down what could really happen.</p>
+        </button>
+      </section>
+
+      <!-- Shared Scenario Selector Carousel (Used for Mode 1 & Mode 2) -->
+      <section id="whatIfScenarioSelectorWrap">
+        <div class="whatif-section-label">
+          <span>⏳ PICK A HISTORICAL TURNING POINT</span>
+          <small id="whatIfModeIndicator">Interactive Story Mode</small>
+        </div>
+        <div class="whatif-carousel" id="whatIfCarousel"></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 1: CHOOSE YOUR TIMELINE (Interactive Multi-Step Branching)
+           ================================================================ -->
+      <section id="whatIfBranchView" class="whatif-stage-card">
+        <div class="whatif-scenario-top">
+          <div class="whatif-top-badges">
+            <span class="whatif-badge-year" id="branchYearBadge">YEAR: 2003</span>
+            <span class="whatif-prob-tag" id="branchProbBadge">88% NEAR MISS</span>
+          </div>
+          <div class="whatif-step-pills" id="branchStepPills">
+            <span class="step-dot is-active">1. Pivot</span>
+            <span class="step-dot">2. Fallout</span>
+            <span class="step-dot">3. Endgame</span>
+            <span class="step-dot">Verdict</span>
+          </div>
+        </div>
+
+        <h2 class="whatif-scenario-title" id="branchTitle">Loading Scenario...</h2>
+        <div class="whatif-story-box" id="branchSetupStory"></div>
+
+        <!-- Live Consequence Log (shows previous choices made in this timeline) -->
+        <div id="branchHistoryLog" class="whatif-history-log" hidden></div>
+
+        <!-- Current Decision Prompt & Branch Choices -->
+        <div id="branchDecisionArea" class="whatif-decision-area">
+          <div class="whatif-decision-kicker" id="branchDecisionKicker">STEP 1 — MAKE THE CALL</div>
+          <h3 class="whatif-decision-question" id="branchDecisionQuestion"></h3>
+          <div class="whatif-choices-grid" id="branchChoicesGrid"></div>
+        </div>
+
+        <!-- Final Outcome Report (after 3 steps) -->
+        <div id="branchFinalReport" class="whatif-final-report" hidden></div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 2: SCENARIO EXPLORER & VERDICT (Instant Good/Bad Analysis)
+           ================================================================ -->
+      <section id="whatIfExplorerView" class="whatif-stage-card" hidden>
+        <div class="whatif-scenario-top">
+          <div class="whatif-top-badges">
+            <span class="whatif-badge-year" id="explorerYearBadge">YEAR: 2003</span>
+            <span class="whatif-prob-tag" id="explorerProbBadge">88% NEAR MISS</span>
+          </div>
+          <span class="whatif-club-pair" id="explorerClubsMeta">PSG ➔ Man United vs Barcelona</span>
+        </div>
+
+        <h2 class="whatif-scenario-title" id="explorerTitle">Loading Scenario...</h2>
+        <div class="whatif-story-box" id="explorerSetupStory"></div>
+
+        <!-- Step A: Trigger CTA -->
+        <div id="explorerTriggerBox" class="whatif-trigger-box">
+          <button type="button" id="explorerTriggerBtn" class="whatif-big-trigger-btn">
+            <span>⚡ YES — TRIGGER THIS WHAT IF</span>
+            <small>See the amazing highs, bad risks &amp; what rivals do next</small>
+          </button>
+          <button type="button" id="explorerAiDeepBtn" class="whatif-secondary-btn">
+            🤖 Ask AI Analyst for Custom Angle
+          </button>
+        </div>
+
+        <!-- Step B: Full Good / Bad / Rival Breakdown + Debate Verdict -->
+        <div id="explorerResultBox" class="whatif-explorer-results" hidden>
+          <div class="whatif-outcome-columns">
+            <div class="whatif-outcome-col is-good">
+              <div class="whatif-col-header">✅ AMAZING THINGS THAT HAPPEN</div>
+              <ul id="explorerGoodList" class="whatif-outcome-list"></ul>
+            </div>
+            <div class="whatif-outcome-col is-bad">
+              <div class="whatif-col-header">⚠️ BAD THINGS &amp; HIDDEN RISKS</div>
+              <ul id="explorerBadList" class="whatif-outcome-list"></ul>
+            </div>
+          </div>
+
+          <div class="whatif-ripple-box">
+            <div class="whatif-ripple-header">
+              <span>🌪️</span> BUTTERFLY DOMINO EFFECT ON RIVALS
+            </div>
+            <p class="whatif-ripple-text" id="explorerRivalRipple"></p>
+          </div>
+
+          <div class="whatif-alt-box">
+            <div class="whatif-ripple-header" style="color: #fbbf24;">
+              <span>🧭</span> WHAT ABOUT ANOTHER CLUB?
+            </div>
+            <p class="whatif-ripple-text" id="explorerAltClub"></p>
+          </div>
+
+          <!-- User Verdict Debate -->
+          <div class="whatif-verdict-box" id="explorerVerdictBox">
+            <div class="whatif-decision-kicker">⚖️ YOUR FOOTBALL VERDICT — COMPLETE THIS SIMULATION</div>
+            <h3 class="whatif-decision-question" id="explorerDebatePrompt">Was this transfer actually the right choice or a bad choice?</h3>
+            <div class="whatif-verdict-btns" id="explorerVerdictBtns">
+              <button type="button" class="whatif-verdict-btn" data-vote="right">👍 Right Choice — Worth Every Risk</button>
+              <button type="button" class="whatif-verdict-btn" data-vote="bad">👎 Bad Choice — Too Much Damage</button>
+              <button type="button" class="whatif-verdict-btn" data-vote="other">🔄 Another Club Was Better</button>
+            </div>
+            <div id="explorerAnalystVerdict" class="whatif-analyst-verdict" hidden></div>
+          </div>
+
+          <div class="whatif-footer-actions">
+            <button type="button" id="explorerNextScenarioBtn" class="whatif-next-btn">NEXT SCENARIO ➔</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           VIEW 3: UPGRADED CUSTOM AI WHAT-IF ANALYST
+           ================================================================ -->
+      <section id="whatIfCustomView" class="whatif-stage-card" hidden>
+        <div class="whatif-scenario-top">
+          <div class="whatif-top-badges">
+            <span class="whatif-badge-year">🤖 AI FOOTBALL ANALYST</span>
+            <span class="whatif-prob-tag">TACTICAL &amp; ERA ANALYSIS</span>
+          </div>
+        </div>
+
+        <h2 class="whatif-scenario-title">Analyze Any "What If?" Scenario</h2>
+        <p class="whatif-custom-intro">
+          No random fake numbers. Pick any player, destination club, and year — or write your own wild football question — and our analyst breaks down tactical fit, who loses their spot, what goes right, what goes wrong, and whether it was the right call.
+        </p>
+
+        <!-- Toggle between Builder & Free Prompt -->
+        <div class="whatif-custom-subtabs">
+          <button type="button" class="whatif-subtab-btn is-active" id="customTabBuilder">🧩 Player + Club + Year</button>
+          <button type="button" class="whatif-subtab-btn" id="customTabPrompt">✍️ Ask Any Question</button>
+        </div>
+
+        <!-- Sub-view A: Structured Searchable Builder -->
+        <div id="customBuilderBox">
+          <div class="whatif-inputs-row is-three-col">
+            <div class="whatif-input-group">
+              <label for="customPlayerInput">PLAYER (PICK OR TYPE ANY NAME)</label>
+              <input type="text" id="customPlayerInput" list="whatIfPlayersDatalist" value="Ronaldinho" placeholder="e.g. Ronaldinho, Lamine Yamal, Neymar..." autocomplete="off" />
+              <datalist id="whatIfPlayersDatalist"></datalist>
+            </div>
+
+            <div class="whatif-input-group">
+              <label for="customClubInput">CLUB (PICK OR TYPE ANY CLUB)</label>
+              <input type="text" id="customClubInput" list="whatIfClubsDatalist" value="Arsenal" placeholder="e.g. Arsenal, Real Madrid, Liverpool..." autocomplete="off" />
+              <datalist id="whatIfClubsDatalist"></datalist>
+            </div>
+
+            <div class="whatif-input-group">
+              <label for="customYearInput">YEAR / ERA</label>
+              <input type="text" id="customYearInput" value="2003" placeholder="e.g. 2003, 2017, 2025..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view B: Free Text Prompt -->
+        <div id="customPromptBox" hidden>
+          <div class="whatif-input-group">
+            <label for="customFreePrompt">ASK YOUR FOOTBALL WHAT-IF QUESTION</label>
+            <textarea id="customFreePrompt" rows="3" placeholder="Example: What if Arsenal bought Ronaldinho in 2003 alongside Thierry Henry? Or what if Pep Guardiola coached Manchester United in 2013?"></textarea>
+          </div>
+          <div class="whatif-prompt-chips">
+            <button type="button" class="whatif-chip-btn" data-prompt="What if Arsenal signed Ronaldinho in 2003 instead of Barcelona?">Arsenal + Ronaldinho 2003</button>
+            <button type="button" class="whatif-chip-btn" data-prompt="What if Lionel Messi played under José Mourinho at Chelsea in 2014?">Messi under Mourinho</button>
+            <button type="button" class="whatif-chip-btn" data-prompt="What if Kylian Mbappé joined Liverpool in 2022 instead of staying at PSG?">Mbappé to Liverpool</button>
+            <button type="button" class="whatif-chip-btn" data-prompt="What if Lamine Yamal switched to Real Madrid in 2025?">Yamal to Real Madrid</button>
+          </div>
+        </div>
+
+        <button type="button" id="customAnalyzeBtn" class="whatif-simulate-btn">
+          🤖 ANALYZE REALITY &amp; OUTCOMES
+        </button>
+
+        <!-- Loading indicator -->
+        <div id="customLoadingBox" class="whatif-loading-box" hidden>
+          <div class="whatif-spinner"></div>
+          <span>Scanning era tactics, squad overlap, wage impact &amp; rival butterfly effects...</span>
+        </div>
+
+        <!-- Custom Analysis Result -->
+        <div id="customResultBox" class="whatif-explorer-results" hidden></div>
+      </section>
+    </main>
+
+    <script src="who-am-i-data.js?v=1"></script>
+    <script src="whatif.js?v=55"></script>
+  </body>
+</html>

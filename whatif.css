@@ -1,119 +1,271 @@
 /* ==========================================================================
-   WHAT IF? FOOTBALL TIME MACHINE MINI-GAME STYLES
+   WHATIF.CSS — Dedicated Standalone "What If? Time Machine" Page Styles
    ========================================================================== */
 
-.whatif-panel {
-  padding: 24px 0 100px;
-  position: relative;
-  z-index: 1;
-  max-width: 1040px;
-  margin: 0 auto;
+.whatif-standalone-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(11, 18, 16, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.whatif-header {
+[data-theme="light"] .whatif-standalone-topbar {
+  background: rgba(248, 250, 246, 0.92);
+  border-bottom-color: rgba(20, 32, 25, 0.1);
+}
+
+.whatif-topbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px 18px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-bottom: 22px;
-  gap: 16px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
-.whatif-header-info h2 {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(26px, 5vw, 36px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin: 6px 0 8px;
-  color: var(--ink);
-}
-
-.whatif-header-info p {
-  color: var(--muted);
-  font-size: 13.5px;
-  max-width: 620px;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.whatif-stats-bar {
+.whatif-topbar-left,
+.whatif-topbar-right {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 8px 16px;
-  font-family: 'DM Mono', monospace;
-  font-size: 12px;
 }
 
-[data-theme="light"] .whatif-stats-bar {
-  background: #ffffff;
-  border-color: rgba(20, 32, 25, 0.12);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-}
-
-.whatif-stats-bar span {
-  color: var(--muted);
-}
-
-.whatif-stats-bar b {
-  color: var(--green);
-  margin-left: 4px;
-}
-
-/* Mode Switcher Tabs */
-.whatif-mode-switcher {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 24px;
-  background: rgba(0, 0, 0, 0.3);
-  padding: 5px;
-  border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  max-width: 440px;
-}
-
-[data-theme="light"] .whatif-mode-switcher {
-  background: rgba(20, 32, 25, 0.06);
-  border-color: rgba(20, 32, 25, 0.08);
-}
-
-.whatif-mode-btn {
-  flex: 1;
-  display: flex;
+.whatif-back-home-btn {
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: none;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--muted);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  white-space: nowrap;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(185, 243, 76, 0.14);
+  border: 1px solid rgba(185, 243, 76, 0.45);
+  color: var(--green);
+  text-decoration: none;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  transition: all 0.2s ease;
 }
 
-.whatif-mode-btn.is-active {
+.whatif-back-home-btn:hover {
   background: var(--green);
   color: #0b1210;
-  box-shadow: 0 4px 14px rgba(185, 243, 76, 0.25);
+  transform: translateY(-1px);
 }
 
-/* Scenario Pills Carousel */
+.whatif-brand-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+
+.whatif-page-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 90px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Hero Banner */
+.whatif-hero-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.whatif-hero-copy {
+  flex: 1;
+  min-width: 260px;
+}
+
+.whatif-hero-copy h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 6px 0 10px;
+  color: var(--ink);
+  line-height: 1.08;
+}
+
+.whatif-hero-copy h1 span {
+  color: #fbbf24;
+}
+
+.whatif-hero-sub {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+  max-width: 650px;
+  margin: 0;
+}
+
+.whatif-hero-sub strong {
+  color: var(--ink);
+}
+
+.whatif-hero-stats {
+  display: flex;
+  gap: 10px;
+}
+
+.whatif-stat-chip {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 14px;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+[data-theme="light"] .whatif-stat-chip {
+  background: #ffffff;
+  border-color: rgba(20, 32, 25, 0.12);
+}
+
+.whatif-stat-chip-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.whatif-stat-chip strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  color: var(--green);
+}
+
+/* 3 Mode Cards (2 Core Opportunities + Custom AI) */
+.whatif-mode-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+@media (max-width: 780px) {
+  .whatif-mode-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+.whatif-mode-card {
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+[data-theme="light"] .whatif-mode-card {
+  background: #ffffff;
+  border-color: rgba(20, 32, 25, 0.12);
+}
+
+.whatif-mode-card:hover {
+  border-color: rgba(251, 191, 36, 0.55);
+  transform: translateY(-2px);
+}
+
+.whatif-mode-card.is-active {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14) 0%, rgba(185, 243, 76, 0.08) 100%);
+  border-color: #fbbf24;
+  box-shadow: 0 8px 24px rgba(251, 191, 36, 0.12);
+}
+
+.whatif-mode-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.whatif-mode-icon {
+  font-size: 20px;
+}
+
+.whatif-mode-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.whatif-mode-card.is-active .whatif-mode-badge {
+  background: #fbbf24;
+  color: #0b1210;
+}
+
+.whatif-mode-badge.is-ai {
+  background: rgba(185, 243, 76, 0.18);
+  color: var(--green);
+}
+
+.whatif-mode-card h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.whatif-mode-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+/* Section label */
+.whatif-section-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.whatif-section-label small {
+  color: #fbbf24;
+  font-size: 11px;
+}
+
+/* Carousel */
 .whatif-carousel {
   display: flex;
   gap: 10px;
   overflow-x: auto;
   padding: 4px 2px 14px;
   scrollbar-width: none;
-  -ms-overflow-style: none;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .whatif-carousel::-webkit-scrollbar {
@@ -122,13 +274,13 @@
 
 .whatif-scenario-pill {
   flex-shrink: 0;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  gap: 7px;
+  padding: 9px 15px;
   background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
   color: var(--muted);
   font-family: 'Space Grotesk', sans-serif;
   font-size: 12.5px;
@@ -146,61 +298,58 @@
 .whatif-scenario-pill:hover {
   border-color: var(--green);
   color: var(--ink);
-  transform: translateY(-1px);
 }
 
 .whatif-scenario-pill.is-active {
-  background: linear-gradient(135deg, rgba(185, 243, 76, 0.18) 0%, rgba(185, 243, 76, 0.06) 100%);
+  background: linear-gradient(135deg, rgba(185, 243, 76, 0.18), rgba(185, 243, 76, 0.06));
   border-color: var(--green);
   color: var(--green);
-  box-shadow: 0 0 16px rgba(185, 243, 76, 0.15);
 }
 
 .whatif-scenario-pill.is-unlocked::after {
   content: '✓';
-  font-size: 11px;
   color: var(--green);
   font-weight: 800;
-  margin-left: 4px;
+  margin-left: 3px;
 }
 
-/* Main Interactive Card */
-.whatif-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.09);
+/* Stage Card */
+.whatif-stage-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.038) 0%, rgba(255, 255, 255, 0.015) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 24px;
   padding: 26px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 28px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
 }
 
-[data-theme="light"] .whatif-card {
+[data-theme="light"] .whatif-stage-card {
   background: #ffffff;
   border-color: rgba(20, 32, 25, 0.12);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
 }
 
-/* Card Header & Kicker */
 .whatif-scenario-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  flex-wrap: wrap;
   margin-bottom: 14px;
+}
+
+.whatif-top-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .whatif-badge-year {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   font-weight: 700;
   color: var(--green);
-  background: rgba(185, 243, 76, 0.12);
+  background: rgba(185, 243, 76, 0.13);
   padding: 4px 10px;
   border-radius: 8px;
   letter-spacing: 0.08em;
@@ -210,10 +359,45 @@
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
+  background: rgba(251, 191, 36, 0.14);
   padding: 4px 10px;
   border-radius: 8px;
   font-weight: 600;
+}
+
+.whatif-club-pair {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.whatif-step-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.step-dot {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.step-dot.is-active {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.6);
+  font-weight: 700;
+}
+
+.step-dot.is-done {
+  background: rgba(185, 243, 76, 0.16);
+  color: var(--green);
+  border-color: rgba(185, 243, 76, 0.45);
 }
 
 .whatif-scenario-title {
@@ -221,27 +405,26 @@
   font-size: clamp(22px, 4vw, 30px);
   font-weight: 700;
   letter-spacing: -0.03em;
-  margin: 0 0 12px;
+  margin: 0 0 14px;
   color: var(--ink);
   line-height: 1.2;
 }
 
-/* Story Breakdown */
 .whatif-story-box {
   background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: 16px;
   padding: 16px 18px;
-  margin-bottom: 24px;
-  line-height: 1.55;
+  margin-bottom: 20px;
+  line-height: 1.6;
   color: var(--muted);
   font-size: 14px;
 }
 
 [data-theme="light"] .whatif-story-box {
-  background: #f8faf6;
+  background: #f5f8f3;
   border-color: rgba(20, 32, 25, 0.08);
-  color: #3b4d42;
+  color: #2f3e35;
 }
 
 .whatif-story-box b {
@@ -253,204 +436,353 @@
   font-weight: 600;
 }
 
-/* Quiz Section */
-.whatif-quiz-wrap {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 22px;
-  margin-top: 20px;
+/* History Log in Branching Mode */
+.whatif-history-log {
+  background: rgba(185, 243, 76, 0.06);
+  border: 1px solid rgba(185, 243, 76, 0.22);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
 }
 
-[data-theme="light"] .whatif-quiz-wrap {
+.whatif-log-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: var(--green);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+.whatif-log-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  padding: 4px 0;
+}
+
+.whatif-log-step {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #fbbf24;
+  flex-shrink: 0;
+}
+
+/* Branching Decisions */
+.whatif-decision-area {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 20px;
+}
+
+[data-theme="light"] .whatif-decision-area {
   border-top-color: rgba(20, 32, 25, 0.1);
 }
 
-.whatif-quiz-kicker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.whatif-decision-kicker {
   font-family: 'DM Mono', monospace;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.09em;
   color: #fbbf24;
   margin-bottom: 8px;
 }
 
-.whatif-quiz-question {
+.whatif-decision-question {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 600;
   margin: 0 0 16px;
   color: var(--ink);
   line-height: 1.4;
 }
 
-.whatif-options-grid {
+.whatif-choices-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   gap: 12px;
-  margin-bottom: 18px;
 }
 
-@media (max-width: 600px) {
-  .whatif-options-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.whatif-option-btn {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 14px;
-  color: var(--ink);
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
+.whatif-choice-card {
   text-align: left;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="light"] .whatif-option-btn {
-  background: #ffffff;
-  border-color: rgba(20, 32, 25, 0.12);
+[data-theme="light"] .whatif-choice-card {
+  background: #f9fbf7;
+  border-color: rgba(20, 32, 25, 0.13);
 }
 
-.whatif-option-btn:hover:not(:disabled) {
+.whatif-choice-card:hover {
   border-color: var(--green);
-  background: rgba(185, 243, 76, 0.08);
-  transform: translateY(-1px);
+  background: rgba(185, 243, 76, 0.09);
+  transform: translateY(-2px);
 }
 
-.whatif-option-letter {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.08);
+.whatif-choice-badge {
+  display: inline-block;
+  align-self: flex-start;
   font-family: 'DM Mono', monospace;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+.whatif-choice-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.whatif-choice-hint {
+  margin: 0;
+  font-size: 12.5px;
   color: var(--muted);
+  line-height: 1.45;
 }
 
-.whatif-option-btn.is-correct {
-  background: rgba(185, 243, 76, 0.2) !important;
-  border-color: var(--green) !important;
-  color: var(--green) !important;
-  box-shadow: 0 0 16px rgba(185, 243, 76, 0.2);
+/* Explorer Trigger Box */
+.whatif-trigger-box {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: stretch;
+  margin-top: 8px;
 }
 
-.whatif-option-btn.is-correct .whatif-option-letter {
-  background: var(--green);
+.whatif-big-trigger-btn {
+  flex: 2;
+  min-width: 240px;
+  padding: 16px 22px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fbbf24, #b9f34c);
   color: #0b1210;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  box-shadow: 0 8px 26px rgba(251, 191, 36, 0.24);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.whatif-option-btn.is-wrong {
-  background: rgba(239, 68, 68, 0.15) !important;
-  border-color: #ef4444 !important;
-  color: #f87171 !important;
+.whatif-big-trigger-btn small {
+  font-weight: 500;
+  font-size: 12px;
+  opacity: 0.85;
 }
 
-.whatif-option-btn.is-wrong .whatif-option-letter {
-  background: #ef4444;
-  color: #ffffff;
+.whatif-big-trigger-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(185, 243, 76, 0.32);
 }
 
-/* Alternate Universe Dossier (Unlocked) */
-.whatif-dossier {
-  margin-top: 24px;
+.whatif-secondary-btn {
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .whatif-secondary-btn {
+  background: #ffffff;
+  border-color: rgba(20, 32, 25, 0.16);
+}
+
+.whatif-secondary-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+/* Good vs Bad 2-Column Outcome Breakdown */
+.whatif-explorer-results,
+.whatif-final-report {
+  margin-top: 22px;
   border-top: 1px dashed rgba(185, 243, 76, 0.3);
-  padding-top: 24px;
-  animation: whatifFadeUp 0.4s ease forwards;
+  padding-top: 22px;
+  animation: whatifFadeUp 0.35s ease forwards;
 }
 
 @keyframes whatifFadeUp {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.whatif-dossier-kicker {
+.whatif-report-header {
+  margin-bottom: 18px;
+}
+
+.whatif-ai-meta-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.whatif-source-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.whatif-verdict-pill {
+  display: inline-block;
   font-family: 'DM Mono', monospace;
   font-size: 11px;
-  letter-spacing: 0.12em;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.whatif-verdict-pill.is-right {
+  background: rgba(185, 243, 76, 0.2);
   color: var(--green);
-  font-weight: 700;
-  margin-bottom: 16px;
+  border: 1px solid rgba(185, 243, 76, 0.5);
 }
 
-.whatif-dossier-grid {
+.whatif-verdict-pill.is-risky {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+.whatif-verdict-pill.is-bad {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.5);
+}
+
+.whatif-report-header h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  margin: 4px 0 8px;
+  color: var(--ink);
+}
+
+.whatif-ai-summary {
+  margin: 0 0 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.whatif-honors-line {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--green);
+}
+
+.whatif-honors-line span {
+  color: var(--muted);
+}
+
+.whatif-outcome-columns {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  margin-bottom: 20px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
 }
 
-@media (max-width: 768px) {
-  .whatif-dossier-grid {
+@media (max-width: 720px) {
+  .whatif-outcome-columns {
     grid-template-columns: 1fr;
   }
 }
 
-.whatif-dossier-card {
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.whatif-outcome-col {
   border-radius: 16px;
-  padding: 16px;
+  padding: 16px 18px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .whatif-outcome-col {
+  background: #f8faf6;
+}
+
+.whatif-outcome-col.is-good {
+  border-color: rgba(185, 243, 76, 0.32);
+}
+
+.whatif-outcome-col.is-bad {
+  border-color: rgba(248, 113, 113, 0.32);
+}
+
+.whatif-col-header {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
+.whatif-outcome-col.is-good .whatif-col-header {
+  color: var(--green);
+}
+
+.whatif-outcome-col.is-bad .whatif-col-header {
+  color: #f87171;
+}
+
+.whatif-outcome-list {
+  margin: 0;
+  padding-left: 18px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-[data-theme="light"] .whatif-dossier-card {
-  background: #f4f8f1;
-  border-color: rgba(20, 32, 25, 0.08);
-}
-
-.whatif-dossier-label {
-  font-family: 'DM Mono', monospace;
-  font-size: 10px;
-  color: var(--muted);
-  letter-spacing: 0.1em;
-}
-
-.whatif-dossier-value {
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 15px;
-  font-weight: 700;
+  gap: 9px;
+  font-size: 13.5px;
+  line-height: 1.5;
   color: var(--ink);
-  line-height: 1.35;
 }
 
-.whatif-dossier-desc {
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.45;
-  margin: 0;
-}
-
-/* Butterfly Ripple Effect Box */
-.whatif-ripple-box {
-  background: linear-gradient(135deg, rgba(185, 243, 76, 0.08) 0%, rgba(20, 32, 24, 0.4) 100%);
+.whatif-ripple-box,
+.whatif-alt-box {
+  background: linear-gradient(135deg, rgba(185, 243, 76, 0.08) 0%, rgba(20, 32, 24, 0.35) 100%);
   border: 1px solid rgba(185, 243, 76, 0.25);
   border-radius: 16px;
-  padding: 16px 20px;
-  margin-bottom: 22px;
+  padding: 15px 18px;
+  margin-bottom: 14px;
+}
+
+.whatif-alt-box {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.08) 0%, rgba(30, 24, 12, 0.32) 100%);
+  border-color: rgba(251, 191, 36, 0.28);
 }
 
 [data-theme="light"] .whatif-ripple-box {
-  background: linear-gradient(135deg, #eef7e6 0%, #ffffff 100%);
-  border-color: rgba(81, 125, 38, 0.3);
+  background: #eef7e6;
+}
+
+[data-theme="light"] .whatif-alt-box {
+  background: #fef9e7;
 }
 
 .whatif-ripple-header {
@@ -462,7 +794,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--green);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .whatif-ripple-text {
@@ -472,33 +804,146 @@
   margin: 0;
 }
 
-/* Custom Simulator Sandbox */
-.whatif-sandbox-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.035) 0%, rgba(255, 255, 255, 0.015) 100%);
+/* Verdict Voting Box */
+.whatif-verdict-box {
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 24px;
-  padding: 26px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  border-radius: 16px;
+  padding: 18px;
+  margin-top: 16px;
 }
 
-[data-theme="light"] .whatif-sandbox-card {
-  background: #ffffff;
+[data-theme="light"] .whatif-verdict-box {
+  background: #f5f7f3;
   border-color: rgba(20, 32, 25, 0.12);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
 }
 
-.whatif-inputs-row {
+.whatif-verdict-btns {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.whatif-verdict-btn {
+  flex: 1;
+  min-width: 170px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+[data-theme="light"] .whatif-verdict-btn {
+  background: #ffffff;
+  border-color: rgba(20, 32, 25, 0.16);
+}
+
+.whatif-verdict-btn:hover {
+  border-color: #fbbf24;
+  transform: translateY(-1px);
+}
+
+.whatif-verdict-btn.is-selected {
+  background: rgba(185, 243, 76, 0.2);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.whatif-analyst-verdict {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.whatif-verdict-compare strong {
+  display: block;
+  font-family: 'DM Mono', monospace;
+  font-size: 11.5px;
+  color: #fbbf24;
+  margin-bottom: 6px;
+}
+
+.whatif-verdict-compare p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.whatif-footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.whatif-next-btn {
+  padding: 11px 20px;
+  background: var(--green);
+  color: #0b1210;
+  border: none;
+  border-radius: 12px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Custom AI View */
+.whatif-custom-intro {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+  margin: 0 0 18px;
+}
+
+.whatif-custom-subtabs {
+  display: inline-flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+[data-theme="light"] .whatif-custom-subtabs {
+  background: rgba(20, 32, 25, 0.07);
+}
+
+.whatif-subtab-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.whatif-subtab-btn.is-active {
+  background: var(--green);
+  color: #0b1210;
+}
+
+.whatif-inputs-row.is-three-col {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 14px;
-  margin-bottom: 24px;
+  grid-template-columns: 1.2fr 1.2fr 0.7fr;
+  gap: 12px;
+  margin-bottom: 18px;
 }
 
-@media (max-width: 640px) {
-  .whatif-inputs-row {
+@media (max-width: 680px) {
+  .whatif-inputs-row.is-three-col {
     grid-template-columns: 1fr;
-    text-align: center;
   }
 }
 
@@ -506,90 +951,110 @@
   display: block;
   font-family: 'DM Mono', monospace;
   font-size: 10.5px;
-  letter-spacing: 0.08em;
   color: var(--muted);
-  margin-bottom: 8px;
-  font-weight: 600;
+  margin-bottom: 7px;
+  letter-spacing: 0.08em;
 }
 
-.whatif-input-group select,
-.whatif-input-group input {
+.whatif-input-group input,
+.whatif-input-group textarea {
   width: 100%;
   background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 12px;
   padding: 12px 14px;
   color: var(--ink);
   font-family: 'Space Grotesk', sans-serif;
   font-size: 14px;
-  outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s;
+  outline: none;
 }
 
-[data-theme="light"] .whatif-input-group select,
-[data-theme="light"] .whatif-input-group input {
+[data-theme="light"] .whatif-input-group input,
+[data-theme="light"] .whatif-input-group textarea {
   background: #f8faf6;
   border-color: rgba(20, 32, 25, 0.18);
 }
 
-.whatif-input-group select:focus,
-.whatif-input-group input:focus {
+.whatif-input-group input:focus,
+.whatif-input-group textarea:focus {
   border-color: var(--green);
 }
 
-.whatif-transfer-arrow {
-  font-size: 22px;
-  color: var(--green);
+.whatif-prompt-chips {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  margin-top: 18px;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 18px;
 }
 
-@media (max-width: 640px) {
-  .whatif-transfer-arrow {
-    margin: -6px 0;
-    transform: rotate(90deg);
-  }
+.whatif-chip-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.whatif-chip-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .whatif-simulate-btn {
   width: 100%;
-  padding: 14px;
+  padding: 15px;
   border: none;
   border-radius: 14px;
   background: var(--green);
   color: #0b1210;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
-  letter-spacing: 0.02em;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 18px rgba(185, 243, 76, 0.25);
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
-.whatif-simulate-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(185, 243, 76, 0.35);
+.whatif-loading-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  color: var(--green);
+  font-family: 'DM Mono', monospace;
+  font-size: 12.5px;
 }
 
-.whatif-next-btn {
-  padding: 10px 18px;
-  background: var(--green);
-  color: #0b1210;
-  border: none;
-  border-radius: 10px;
-  font-family: 'Space Grotesk', sans-serif;
+.whatif-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(185, 243, 76, 0.25);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: whatifSpin 0.8s linear infinite;
+}
+
+@keyframes whatifSpin {
+  to { transform: rotate(360deg); }
+}
+
+.whatif-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, rgba(16, 26, 20, 0.98), rgba(8, 14, 11, 0.98));
+  border: 1.5px solid var(--green);
+  color: #fff;
+  padding: 12px 22px;
+  border-radius: 999px;
+  font-family: 'DM Mono', monospace;
   font-size: 12.5px;
   font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.whatif-next-btn:hover {
-  opacity: 0.9;
+  z-index: 99999;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  transition: opacity 0.45s ease;
 }
