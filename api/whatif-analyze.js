@@ -1,6 +1,6 @@
 // api/whatif-analyze.js
-// Lightweight Football "What If?" AI Analyst + Smart Football Reality Fallback
-// Analyzes tactical fit, dressing room / squad displacement, pros, cons, rival butterfly effects, and Right Choice vs Bad Choice verdict.
+// Upgraded Football "What If?" AI Analyst + Detailed Football Reality Engine
+// Produces structured tactical gauges, squad displacement, 3-phase timeline, 4 pros & 4 cons, rival dominoes & Right vs Bad Choice verdict.
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -11,7 +11,6 @@ export default async function handler(req, res) {
     return res.status(200).end();
   }
 
-  // Cache identical what-if queries for 2 hours on CDN edge
   res.setHeader('Cache-Control', 'public, s-maxage=7200, stale-while-revalidate=86400');
 
   try {
@@ -28,7 +27,7 @@ export default async function handler(req, res) {
     const scenarioPrompt = String(payload.prompt || '').trim();
     const player = String(payload.player || '').trim();
     const club = String(payload.club || '').trim();
-    const year = String(payload.year || '').trim() || 'Present Era';
+    const year = String(payload.year || '').trim() || 'Prime Era';
     const context = String(payload.context || '').trim();
 
     const queryLabel = scenarioPrompt || (player && club ? `What if ${player} joined ${club} in ${year}?` : 'What if Ronaldinho joined Manchester United in 2003?');
@@ -36,7 +35,7 @@ export default async function handler(req, res) {
     const apiKey = process.env.GEMINI_API_KEY;
     if (apiKey) {
       try {
-        const aiAnalysis = await runLightweightGeminiWhatIf({ queryLabel, player, club, year, context }, apiKey);
+        const aiAnalysis = await runDetailedGeminiWhatIf({ queryLabel, player, club, year, context }, apiKey);
         if (aiAnalysis) {
           return res.status(200).json({
             success: true,
@@ -50,8 +49,7 @@ export default async function handler(req, res) {
       }
     }
 
-    // Smart Football Tactical & Historical Fallback (non-random, football-knowledge driven)
-    const fallback = analyzeFootballRealityFallback({ queryLabel, player, club, year, context });
+    const fallback = analyzeFootballRealityDetailed({ queryLabel, player, club, year, context });
     return res.status(200).json({
       success: true,
       source: 'football-analyst-engine',
@@ -60,7 +58,7 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error('WhatIf API error:', error);
-    const emergency = analyzeFootballRealityFallback({
+    const emergency = analyzeFootballRealityDetailed({
       queryLabel: 'Football What-If Scenario',
       player: 'Star Player',
       club: 'Top European Club',
@@ -74,45 +72,60 @@ export default async function handler(req, res) {
   }
 }
 
-async function runLightweightGeminiWhatIf({ queryLabel, player, club, year, context }, apiKey) {
-  const promptText = `You are a sharp, realistic football pundit and tactical analyst (honest, grounded in football history, club finances, formations, and dressing-room dynamics).
-Analyze this football "What If" scenario:
-"${queryLabel}"
-${player ? `Focus Player: ${player}` : ''}
-${club ? `Focus Club: ${club}` : ''}
+async function runDetailedGeminiWhatIf({ queryLabel, player, club, year, context }, apiKey) {
+  const promptText = `You are a sharp football tactical analyst & historian. Analyze this scenario in deep tactical, financial, and dressing-room detail — keep every string PUNCHY, CLEAR, and SCANNABLE (no long walls of text!):
+
+Scenario: "${queryLabel}"
+${player ? `Player: ${player}` : ''}
+${club ? `Club: ${club}` : ''}
 ${year ? `Era / Year: ${year}` : ''}
 ${context ? `Extra Context: ${context}` : ''}
 
-Be HONEST and ANALYTICAL — do NOT just make everything rosy! Explain what genuinely works on the pitch AND what could go wrong (e.g., who gets benched/sold, wage structure trouble, tactical clash, missed future signings, or how rival clubs react).
-
-Return STRICT JSON matching this exact structure:
+Return STRICT JSON matching this exact schema:
 {
-  "headline": "Short punchy headline for this alternate timeline",
-  "fitScore": 74,
-  "verdictBadge": "RIGHT CHOICE" or "RISKY GAMBLE" or "BAD CHOICE",
-  "summary": "2-3 sentences explaining the exact football reality of why this move happens and how it reshapes the team.",
-  "tacticalRole": "Exact position, formation fit, and who loses their starting spot",
+  "headline": "Short punchy title (max 9 words)",
+  "verdictBadge": "RIGHT CHOICE" | "RISKY GAMBLE" | "BAD CHOICE",
+  "fitScore": 76,
+  "metrics": {
+    "attackBoost": 88,
+    "pressAndDefenseFit": 62,
+    "dressingRoomHarmony": 70,
+    "financialSanity": 65
+  },
+  "summary": "2 crisp, clear sentences summarizing the exact tactical & historical impact.",
+  "squadImpact": {
+    "roleIn": "Exact position & shirt role (e.g. #10 Free-Roam Left Winger)",
+    "whoDropsOut": "Specific teammate or transfer target pushed to the bench or sold",
+    "formationShift": "Exact system shift (e.g. 4-4-2 -> 4-2-3-1)"
+  },
   "goodOutcomes": [
-    "Specific amazing football outcome 1 (partnerships, goals, trophies)",
-    "Specific amazing football outcome 2",
-    "Specific amazing football outcome 3"
+    { "tag": "2-word badge e.g. Goal Surge", "detail": "Crisp 1-sentence football positive (max 18 words)" },
+    { "tag": "Trophy Impact", "detail": "Crisp 1-sentence trophy/big-match positive" },
+    { "tag": "Partner Synergy", "detail": "Crisp 1-sentence link-up with real teammates" },
+    { "tag": "Long-Term Gain", "detail": "Crisp 1-sentence club/legacy positive" }
   ],
   "badOutcomes": [
-    "Specific realistic downside / risk 1 (e.g. blocks youth star, wage bill, defensive gap)",
-    "Specific realistic downside / risk 2",
-    "Specific realistic downside / risk 3"
+    { "tag": "Squad Clash", "detail": "Crisp 1-sentence realistic problem (max 18 words)" },
+    { "tag": "Tactical Gap", "detail": "Crisp 1-sentence defensive/pressing weakness" },
+    { "tag": "Money / Wages", "detail": "Crisp 1-sentence financial or missed-signing cost" },
+    { "tag": "Exit Risk", "detail": "Crisp 1-sentence how it can go sour in Year 3+" }
   ],
-  "rivalButterflyEffect": "2 sentences on what rival clubs do instead (who gets hijacked or wins trophies in the ripple effect).",
-  "betterAlternative": "Name another club or choice that could have worked even better (or explain why staying put was smarter), in 1-2 sentences.",
-  "projectedHonors": "Realistic silverware & stat outlook (e.g. 2x League Titles, 1x UCL, ~26 goals/season)",
-  "analystVerdictReason": "2 clear sentences answering: Was this ultimately the right choice or bad choice?"
+  "timelinePhases": [
+    { "phase": "Year 1 Spark", "text": "Concise 1-sentence debut season reality" },
+    { "phase": "Year 2–3 Peak", "text": "Concise 1-sentence peak trophies or clash" },
+    { "phase": "Year 4–5 Fallout", "text": "Concise 1-sentence long-term aftermath" }
+  ],
+  "rivalButterflyEffect": "2 punchy sentences on how rival clubs react & who they sign instead.",
+  "betterAlternative": "1-2 clear sentences on which other club/decision works better (if any).",
+  "projectedHonors": "Short line e.g. 2x League, 1x UCL • ~28 G/A per season",
+  "analystVerdictReason": "2 direct sentences answering: Right choice or bad choice, and why?"
 }`;
 
   const models = ['gemini-2.0-flash', 'gemini-1.5-flash'];
   for (const model of models) {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 7500);
+      const timer = setTimeout(() => controller.abort(), 8000);
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
@@ -137,57 +150,67 @@ Return STRICT JSON matching this exact structure:
 
       const parsed = JSON.parse(rawText);
       if (parsed && parsed.headline && Array.isArray(parsed.goodOutcomes) && Array.isArray(parsed.badOutcomes)) {
-        parsed.fitScore = Math.max(25, Math.min(97, parseInt(parsed.fitScore, 10) || 72));
+        parsed.fitScore = clampScore(parsed.fitScore, 72);
+        parsed.metrics = {
+          attackBoost: clampScore(parsed.metrics?.attackBoost, 78),
+          pressAndDefenseFit: clampScore(parsed.metrics?.pressAndDefenseFit, 64),
+          dressingRoomHarmony: clampScore(parsed.metrics?.dressingRoomHarmony, 68),
+          financialSanity: clampScore(parsed.metrics?.financialSanity, 66)
+        };
         return parsed;
       }
-    } catch (e) {
-      // Fall through to next model or deterministic football analyzer
-    }
+    } catch (e) {}
   }
   return null;
 }
 
+function clampScore(val, fallback) {
+  const n = parseInt(val, 10);
+  if (Number.isNaN(n)) return fallback;
+  return Math.max(25, Math.min(98, n));
+}
+
 // ---------------------------------------------------------------------------
-// Football-Aware Fallback Analyzer (Role/Era/Tactical Matchmaking, not random)
+// Detailed Football Knowledge Analyzer (Zero walls of text, genuine tactical math)
 // ---------------------------------------------------------------------------
 const PLAYER_PROFILES = {
-  'lionel messi': { pos: 'RW/10', style: 'creative false-nine & ball-dominant playmaker', press: 'low', ego: 'medium', primeGoalRate: 38, rivals: 'Real Madrid / Man Utd', altClub: 'Manchester City (under Pep)' },
-  'cristiano ronaldo': { pos: 'LW/ST', style: 'explosive inside forward & aerial penalty-box finisher', press: 'low', ego: 'high', primeGoalRate: 39, rivals: 'Barcelona / Arsenal', altClub: 'Arsenal (2003) or Real Madrid' },
-  'ronaldinho': { pos: 'LW/10', style: 'free-roam Joga Bonito magician & chance creator', press: 'low', ego: 'medium', primeGoalRate: 21, rivals: 'Real Madrid / Chelsea', altClub: 'Barcelona (where Rijkaard built around him)' },
-  'neymar': { pos: 'LW/10', style: '1v1 dribbling virtuoso & final-third creator', press: 'low', ego: 'high', primeGoalRate: 26, rivals: 'Real Madrid / Bayern', altClub: 'Staying at Barcelona with MSN' },
-  'kylian mbappe': { pos: 'LW/ST', style: 'lightning transition attacker & inside-left striker', press: 'low', ego: 'high', primeGoalRate: 36, rivals: 'Barcelona / Man City', altClub: 'Liverpool under Klopp' },
-  'erling haaland': { pos: 'ST', style: 'ruthless #9 box predator & transition runner', press: 'medium', ego: 'low', primeGoalRate: 41, rivals: 'Arsenal / Liverpool', altClub: 'Manchester City under Pep' },
-  'lamine yamal': { pos: 'RW', style: 'inverted left-footed creative winger', press: 'high', ego: 'low', primeGoalRate: 17, rivals: 'Real Madrid', altClub: 'Staying as Barcelona\'s La Masia centerpiece' },
-  'jude bellingham': { pos: 'AM/CM', style: 'box-crashing #10 & complete midfield engine', press: 'high', ego: 'medium', primeGoalRate: 19, rivals: 'Barcelona / Man City', altClub: 'Liverpool or Real Madrid' },
-  'harry kane': { pos: 'ST', style: 'complete #9 striker & deep-dropping playmaker', press: 'medium', ego: 'low', primeGoalRate: 33, rivals: 'Arsenal / Man City', altClub: 'Manchester City in 2021' },
-  'mohamed salah': { pos: 'RW', style: 'relentless inverted right forward & transition scorer', press: 'high', ego: 'low', primeGoalRate: 30, rivals: 'Man City / Real Madrid', altClub: 'Liverpool under Klopp/Slot' },
-  'kevin de bruyne': { pos: 'AM/CM', style: 'elite half-space crossing & vertical passing maestro', press: 'high', ego: 'low', primeGoalRate: 14, rivals: 'Liverpool / Arsenal', altClub: 'Chelsea (if Mourinho kept him)' },
-  'zlatan ibrahimovic': { pos: 'ST', style: 'dominant aerial target man & acrobatic focal point', press: 'low', ego: 'high', primeGoalRate: 29, rivals: 'Chelsea / Real Madrid', altClub: 'Arsenal in 2000 alongside Henry' },
-  'thierry henry': { pos: 'ST/LW', style: 'graceful counter-attacking left-channel striker', press: 'medium', ego: 'medium', primeGoalRate: 31, rivals: 'Man United / Chelsea', altClub: 'Barcelona in his prime' },
-  'vinicius junior': { pos: 'LW', style: 'explosive touchline winger & transition nightmare', press: 'medium', ego: 'high', primeGoalRate: 24, rivals: 'Barcelona / Man City', altClub: 'Real Madrid' },
-  'robert lewandowski': { pos: 'ST', style: 'clinical movement #9 & link-up finisher', press: 'high', ego: 'low', primeGoalRate: 37, rivals: 'Dortmund / Real Madrid', altClub: 'Real Madrid in 2014' },
-  'steven gerrard': { pos: 'CM', style: 'box-to-box powerhouse & long-range leader', press: 'high', ego: 'low', primeGoalRate: 16, rivals: 'Man United / Arsenal', altClub: 'Staying loyal at Liverpool' },
-  'arjen robben': { pos: 'RW', style: 'relentless cut-inside left-footed winger', press: 'medium', ego: 'medium', primeGoalRate: 21, rivals: 'Chelsea / Dortmund', altClub: 'Manchester United in 2004' }
+  'lionel messi': { pos: 'RW / False 9', style: 'creative playmaker & lethal finisher', press: 'low', ego: 'medium', primeGoalRate: 39, atk: 98, altClub: 'Man City under Pep (cleanest tactical fit)' },
+  'cristiano ronaldo': { pos: 'LW / #9', style: 'explosive inside forward & aerial predator', press: 'low', ego: 'high', primeGoalRate: 40, atk: 97, altClub: 'Arsenal (2003) or Real Madrid' },
+  'ronaldinho': { pos: 'LW / #10', style: 'free-roam dribbler & no-look creator', press: 'low', ego: 'medium', primeGoalRate: 24, atk: 93, altClub: 'Barcelona (2003) where Rijkaard built around him' },
+  'neymar': { pos: 'LW / #10', style: '1v1 dribbler & final-third creator', press: 'low', ego: 'high', primeGoalRate: 27, atk: 92, altClub: 'Staying at Barcelona with Messi & Suárez' },
+  'kylian mbappe': { pos: 'LW / ST', style: 'blistering transition & inside-left striker', press: 'low', ego: 'high', primeGoalRate: 37, atk: 96, altClub: 'Liverpool under Klopp or Real Madrid (2018)' },
+  'erling haaland': { pos: 'ST (#9)', style: 'clinical box predator & depth runner', press: 'medium', ego: 'low', primeGoalRate: 41, atk: 96, altClub: 'Man City (maximizes tap-in & cutback volume)' },
+  'lamine yamal': { pos: 'RW', style: 'inverted left-footed playmaking winger', press: 'high', ego: 'low', primeGoalRate: 18, atk: 88, altClub: 'Staying at Barcelona as La Masia jewel' },
+  'jude bellingham': { pos: 'AM / CM', style: 'box-crashing #10 & duel winner', press: 'high', ego: 'medium', primeGoalRate: 20, atk: 89, altClub: 'Real Madrid or Liverpool' },
+  'harry kane': { pos: 'ST (#9)', style: 'complete striker & deep-dropping passer', press: 'medium', ego: 'low', primeGoalRate: 34, atk: 93, altClub: 'Man City in 2021 (would have fed wingers 20+ assists)' },
+  'mohamed salah': { pos: 'RW', style: 'inverted right forward & counter-press beast', press: 'high', ego: 'low', primeGoalRate: 31, atk: 92, altClub: 'Liverpool (built for his channel runs)' },
+  'kevin de bruyne': { pos: 'AM / CM', style: 'half-space whip cross & through-ball engine', press: 'high', ego: 'low', primeGoalRate: 16, atk: 91, altClub: 'Chelsea (if Mourinho kept him in 2014)' },
+  'zlatan ibrahimovic': { pos: 'ST (#9)', style: 'aerial target man & acrobatic focal point', press: 'low', ego: 'high', primeGoalRate: 29, atk: 90, altClub: 'Ajax first, then Serie A / Arsenal 2004' },
+  'thierry henry': { pos: 'ST / LW', style: 'counter-attacking left-channel assassin', press: 'medium', ego: 'medium', primeGoalRate: 32, atk: 94, altClub: 'Arsenal Highbury peak or Guardiola\'s Barça' },
+  'vinicius junior': { pos: 'LW', style: 'relentless 1v1 touchline speedster', press: 'medium', ego: 'high', primeGoalRate: 25, atk: 91, altClub: 'Real Madrid' },
+  'robert lewandowski': { pos: 'ST (#9)', style: 'elite box movement & pressing forward', press: 'high', ego: 'low', primeGoalRate: 38, atk: 94, altClub: 'Bayern Munich or Real Madrid (2014)' },
+  'steven gerrard': { pos: 'CM (#8)', style: 'box-to-box engine & long-shot leader', press: 'high', ego: 'low', primeGoalRate: 17, atk: 86, altClub: 'Liverpool (priceless loyalty icon)' },
+  'arjen robben': { pos: 'RW', style: 'cut-inside left-foot rocket winger', press: 'medium', ego: 'medium', primeGoalRate: 22, atk: 90, altClub: 'Man United (2004) or Bayern Munich' }
 };
 
 const CLUB_PROFILES = {
-  'arsenal': { style: 'fluid passing & high-tempo wing rotations', pressure: 'high pressing & patient build-up', financialRisk: 'strict wage structure (especially 2003–2015 Emirates debt)', crowdedPos: ['LW', 'RW'], managerStyle: 'possession & young-talent development', rival: 'Manchester United & Chelsea' },
-  'manchester united': { style: 'direct wing transitions & counter-attacking pace', pressure: 'relentless intensity & Fergie/post-Fergie spotlight', financialRisk: 'huge commercial budget, but prone to superstar ego clashes & bloated wages', crowdedPos: ['LW', 'AM'], managerStyle: 'demanding authority & wing-play culture', rival: 'Arsenal, Liverpool & Manchester City' },
-  'real madrid': { style: 'Galáctico star power & lethal Champions League transitions', pressure: 'extreme Bernabéu expectations (zero patience for slumps)', financialRisk: 'huge spending power, fierce competition among superstars on the left wing', crowdedPos: ['LW', 'AM'], managerStyle: 'man-management of elite egos', rival: 'Barcelona & Atlético Madrid' },
-  'barcelona': { style: 'positional play (tiki-taka / high-line pressing)', pressure: 'strict positional discipline & La Masia pathway pressure', financialRisk: 'fragile wage cap / high transfer fee risk post-2017', crowdedPos: ['RW', 'AM', 'CM'], managerStyle: 'Cruyffista positional structure', rival: 'Real Madrid' },
-  'manchester city': { style: 'strict Guardiola positional overloads & high pressing', pressure: 'zero tolerance for passengers out of possession', financialRisk: 'elite squad depth — even stars get rotated', crowdedPos: ['AM', 'CM'], managerStyle: 'tactical automation & pressing traps', rival: 'Liverpool & Arsenal' },
-  'liverpool': { style: 'heavy-metal counter-pressing & electric transitions', pressure: 'intense sprint volume & team-first mentality', financialRisk: 'smart sustainable budget — big fees require selling another star', crowdedPos: ['RW', 'LW'], managerStyle: 'passionate Anfield pressing engine', rival: 'Manchester City & Manchester United' },
-  'chelsea': { style: 'physical power, aggressive recruitment & instant-win culture', pressure: 'frequent manager changes & ruthless squad turnover', financialRisk: 'massive outlay creating dressing-room cliques', crowdedPos: ['LW', 'AM'], managerStyle: 'pragmatic / tournament-built', rival: 'Arsenal & Manchester United' },
-  'bayern munich': { style: 'relentless vertical dominance & Bundesliga supremacy', pressure: 'dressing-room hierarchy & high defensive line', financialRisk: 'disciplined wage ceiling until recently', crowdedPos: ['RW', 'LW', 'ST'], managerStyle: 'Mia san Mia winning expectation', rival: 'Borussia Dortmund & Real Madrid' },
-  'psg': { style: 'superstar-driven individual brilliance', pressure: 'Champions League obsession & media scrutiny', financialRisk: 'unbalanced squad depth & lifestyle distractions', crowdedPos: ['LW'], managerStyle: 'balancing attacking superstars', rival: 'Real Madrid & Bayern Munich' }
+  'arsenal': { style: 'fluid passing & positional play', form: '4-3-3 / 4-2-3-1', displaced: 'Pires/Ljungberg (2000s) or Martinelli/Trossard (modern)', finance: 'Tight wage structure (especially 2003–2015 Emirates debt)', rival: 'Man United, Chelsea & Man City', pressDemand: 'high', baseHarmony: 76 },
+  'manchester united': { style: 'direct wing transitions & counter speed', form: '4-4-2 ➔ 4-2-3-1', displaced: 'Existing winger / academy prospect (or blocks another #7)', finance: 'Huge budget, but high wage-spiral & tabloid drama risk', rival: 'Arsenal, Liverpool & Man City', pressDemand: 'medium', baseHarmony: 66 },
+  'real madrid': { style: 'Galáctico star power & UCL transitions', form: '4-3-3 Diamond', displaced: 'Left-wing competition (Vinícius / Rodrygo / Bale)', finance: 'Strong revenue, fierce battle for #1 spot', rival: 'Barcelona & Atlético Madrid', pressDemand: 'medium', baseHarmony: 72 },
+  'barcelona': { style: 'tiki-taka / strict high-line pressing', form: '4-3-3 Cruyffista', displaced: 'La Masia academy starter or existing #10', finance: 'Severe salary-cap sensitivity & transfer fallout', rival: 'Real Madrid', pressDemand: 'high', baseHarmony: 70 },
+  'manchester city': { style: 'Pep positional overloads & high press', form: '3-2-4-1', displaced: 'Grealish/Foden/Alvarez minutes squeezed', finance: 'Elite depth — even megastars rotate', rival: 'Liverpool & Arsenal', pressDemand: 'high', baseHarmony: 80 },
+  'liverpool': { style: 'heavy-metal counter-pressing', form: '4-3-3 Counter-Press', displaced: 'Díaz / Jota / Darwin / Mane rotation hit', finance: 'Disciplined FSG wage structure', rival: 'Man City & Man United', pressDemand: 'high', baseHarmony: 78 },
+  'chelsea': { style: 'physical power & instant-win turnover', form: '4-2-3-1', displaced: 'Crowded wing/AM rotation casualties', finance: 'Heavy churn & manager impatience risk', rival: 'Arsenal & Man United', pressDemand: 'medium', baseHarmony: 64 },
+  'bayern munich': { style: 'vertical dominance & high defensive line', form: '4-2-3-1', displaced: 'Gnabry/Sané/Coman or Tel pushed aside', finance: 'Strict wage hierarchy ("FC Hollywood" risk)', rival: 'Dortmund & Real Madrid', pressDemand: 'high', baseHarmony: 71 },
+  'psg': { style: 'individual star brilliance', form: '4-3-3 Asymmetric', displaced: 'Balanced midfielders sacrificed for attackers', finance: 'Huge wages distort Ligue 1 focus', rival: 'Real Madrid & Bayern', pressDemand: 'low', baseHarmony: 62 }
 };
 
 function findKnownKey(input, dict) {
   const lower = String(input || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  return Object.keys(dict).find(k => lower.includes(k) || k.includes(lower) && lower.length > 3) || null;
+  return Object.keys(dict).find(k => lower.includes(k) || (k.includes(lower) && lower.length > 3)) || null;
 }
 
-function analyzeFootballRealityFallback({ queryLabel, player, club, year, context }) {
+function analyzeFootballRealityDetailed({ queryLabel, player, club, year }) {
   const qLower = queryLabel.toLowerCase();
   const pKey = findKnownKey(player || queryLabel, PLAYER_PROFILES);
   const cKey = findKnownKey(club || queryLabel, CLUB_PROFILES);
@@ -197,79 +220,92 @@ function analyzeFootballRealityFallback({ queryLabel, player, club, year, contex
     style: 'high-impact matchwinner',
     press: 'medium',
     ego: 'medium',
-    primeGoalRate: 25,
-    rivals: 'direct title rivals',
-    altClub: 'a club tailored to their natural role'
+    primeGoalRate: 26,
+    atk: 87,
+    altClub: 'a club needing an immediate #1 centerpiece'
   };
 
   const cProfile = cKey ? CLUB_PROFILES[cKey] : {
     style: 'structured top-flight football',
-    pressure: 'high title expectations',
-    financialRisk: 'wage balance and squad rotation challenges',
-    crowdedPos: ['AM'],
-    managerStyle: 'demanding tactical football',
-    rival: 'league title contenders'
+    form: '4-3-3',
+    displaced: 'Current starter in that attacking zone',
+    finance: 'Wage ceiling & squad balance pressure',
+    rival: 'direct title contenders',
+    pressDemand: 'medium',
+    baseHarmony: 72
   };
 
-  const displayPlayer = player || (pKey ? pKey.replace(/\b\w/g, c => c.toUpperCase()) : 'The Star Signing');
-  const displayClub = club || (cKey ? cKey.replace(/\b\w/g, c => c.toUpperCase()) : 'The Club');
+  const displayPlayer = player || (pKey ? pKey.replace(/\b\w/g, c => c.toUpperCase()) : 'Star Signing');
+  const displayClub = club || (cKey ? cKey.replace(/\b\w/g, c => c.toUpperCase()) : 'Target Club');
   const displayYear = year || 'Prime Era';
 
-  // Compute genuine tactical fit score based on football constraints
-  let fitScore = 76;
-  const posOverlap = cProfile.crowdedPos.some(pos => pProfile.pos.includes(pos));
-  if (posOverlap) fitScore -= 9;
-  if (pProfile.press === 'low' && (cKey === 'liverpool' || cKey === 'manchester city' || cKey === 'arsenal')) fitScore -= 11;
-  if (pProfile.press === 'high' && (cKey === 'liverpool' || cKey === 'manchester city' || cKey === 'arsenal')) fitScore += 10;
-  if (pProfile.ego === 'high' && (cKey === 'real madrid' || cKey === 'manchester united' || cKey === 'psg')) fitScore -= 6;
-  if (qLower.includes('mourinho') && (pProfile.press === 'low' || pProfile.ego === 'high')) fitScore -= 12;
-  if (qLower.includes('guardiola') && (pKey === 'lionel messi' || pKey === 'kevin de bruyne' || pKey === 'erling haaland')) fitScore += 14;
-  fitScore = Math.max(46, Math.min(94, fitScore));
+  const attackBoost = Math.min(98, pProfile.atk);
+  let pressAndDefenseFit = 75;
+  if (cProfile.pressDemand === 'high' && pProfile.press === 'low') pressAndDefenseFit = 49;
+  else if (cProfile.pressDemand === 'high' && pProfile.press === 'high') pressAndDefenseFit = 91;
+  else if (pProfile.press === 'low') pressAndDefenseFit = 58;
+
+  let dressingRoomHarmony = cProfile.baseHarmony;
+  if (pProfile.ego === 'high') dressingRoomHarmony -= 12;
+  if (qLower.includes('mourinho') && (pProfile.press === 'low' || pProfile.ego === 'high')) dressingRoomHarmony -= 14;
+  if (qLower.includes('guardiola') && (pKey === 'lionel messi' || pKey === 'kevin de bruyne' || pKey === 'erling haaland')) dressingRoomHarmony += 15;
+  dressingRoomHarmony = clampScore(dressingRoomHarmony, 68);
+
+  let financialSanity = 72;
+  if (cKey === 'arsenal' && /200[3-9]|201[0-5]/.test(displayYear)) financialSanity = 48;
+  if (cKey === 'barcelona' && /201[7-9]|202[0-5]/.test(displayYear)) financialSanity = 46;
+  if (cKey === 'manchester city' || cKey === 'psg' || cKey === 'real madrid') financialSanity = 76;
+
+  const fitScore = clampScore(
+    Math.round((attackBoost * 0.34) + (pressAndDefenseFit * 0.24) + (dressingRoomHarmony * 0.22) + (financialSanity * 0.2)),
+    72
+  );
 
   let verdictBadge = 'RIGHT CHOICE';
-  if (fitScore < 62) verdictBadge = 'BAD CHOICE';
+  if (fitScore < 64) verdictBadge = 'BAD CHOICE';
   else if (fitScore < 76) verdictBadge = 'RISKY GAMBLE';
-
-  const goodOutcomes = [
-    `Instant Star Synergy: ${displayPlayer}'s ${pProfile.style} slots directly into ${displayClub}'s ${cProfile.style}, boosting attacking output by ~${pProfile.primeGoalRate} goal contributions per season.`,
-    `Big-Match Aura: Gives ${displayClub} a proven game-changer for Champions League knockout nights against ${cProfile.rival}.`,
-    `Commercial & Momentum Boost: Elevates dressing-room belief and attracts higher-caliber signings in the following transfer window.`
-  ];
-
-  const badOutcomes = [
-    posOverlap
-      ? `Positional Traffic Jam: ${displayClub} already prioritizes ${cProfile.crowdedPos.join('/')} players — forcing ${displayPlayer} in means benching or selling an existing starter or blocking an academy star.`
-      : `Tactical Adjustment Friction: Adapting ${displayPlayer} to ${cProfile.managerStyle} takes 3–6 months and exposes space behind the midfield on counters.`,
-    pProfile.press === 'low'
-      ? `Out-of-Possession Vulnerability: Because ${displayPlayer} conserves energy defensively, ${displayClub}'s ${cProfile.pressure} system leaves gaps that elite rivals can exploit.`
-      : `Financial & Wage Pressure: ${cProfile.financialRisk}, leaving less room to fix defensive depth if injuries hit.`,
-    `Timeline Trade-Off: Signing ${displayPlayer} in ${displayYear} cancels or delays another real transfer target in the next two windows.`
-  ];
-
-  const betterAlternative = pProfile.altClub
-    ? `Historically and tactically, ${pProfile.altClub} offered cleaner squad balance and fewer positional clashes for ${displayPlayer}.`
-    : `Keeping squad balance and investing in complementary depth could rival this move over a 4-year cycle.`;
-
-  const rivalButterflyEffect = `With ${displayPlayer} wearing ${displayClub} colors (${displayYear}), ${cProfile.rival} cannot stand still — they pivot aggressively to hijack alternative targets, triggering a chain reaction across Europe's transfer market.`;
-
-  const analystVerdictReason =
-    verdictBadge === 'RIGHT CHOICE'
-      ? `On pure football balance, this is the RIGHT CHOICE (${fitScore}% fit): the upside in trophies and peak firepower outweighs the wage/rotation compromises.`
-      : verdictBadge === 'RISKY GAMBLE'
-        ? `This is a RISKY GAMBLE (${fitScore}% fit): explosive highlights are guaranteed, but positional overlap and ${pProfile.press === 'low' ? 'defensive work-rate gaps' : 'wage strain'} could hurt consistency over a full season.`
-        : `Tactically this looks like a BAD CHOICE (${fitScore}% fit): ${displayPlayer}'s ${pProfile.press}-press profile clashes sharply with ${displayClub}'s ${cProfile.style}, risking dressing-room friction and wasted budget.`;
 
   return {
     headline: `${displayPlayer} ➔ ${displayClub} (${displayYear})`,
-    fitScore,
     verdictBadge,
-    summary: `Analyzing "${queryLabel}": combining ${displayPlayer} (${pProfile.pos}, ${pProfile.style}) with ${displayClub}'s ${cProfile.style} creates massive headline quality, alongside real tactical and squad-building trade-offs.`,
-    tacticalRole: `${pProfile.pos} — ${pProfile.style} inside ${displayClub}'s system`,
-    goodOutcomes,
-    badOutcomes,
-    rivalButterflyEffect,
-    betterAlternative,
-    projectedHonors: fitScore >= 78 ? `🏆 1–2x Champions League, 2–3x League Titles • ~${pProfile.primeGoalRate} G/A per season` : fitScore >= 64 ? `🏆 1x League Title, Deep UCL Runs • ~${Math.max(15, pProfile.primeGoalRate - 5)} G/A per season` : `⚠️ Domestic Cups Only — Tactical Friction Limits UCL Ceiling`,
-    analystVerdictReason
+    fitScore,
+    metrics: {
+      attackBoost,
+      pressAndDefenseFit,
+      dressingRoomHarmony,
+      financialSanity
+    },
+    summary: `Putting ${displayPlayer} (${pProfile.pos}) into ${displayClub}'s ${cProfile.form} spikes attacking threat to ${attackBoost}%, while triggering real tactical and budget trade-offs.`,
+    squadImpact: {
+      roleIn: `${pProfile.pos} — ${pProfile.style}`,
+      whoDropsOut: cProfile.displaced,
+      formationShift: cProfile.form
+    },
+    goodOutcomes: [
+      { tag: '⚡ Attack Surge', detail: `Adds ~${pProfile.primeGoalRate} goal contributions/season inside ${cProfile.style}.` },
+      { tag: '🏆 Trophy Boost', detail: `Elevates ${displayClub} into genuine Champions League knockout favorites.` },
+      { tag: '🎯 Big-Game Edge', detail: `Unlocks stubborn low blocks when tactics stall in tight away fixtures.` },
+      { tag: '🌟 Pull Power', detail: `Attracts elite complementary signings over the next two windows.` }
+    ],
+    badOutcomes: [
+      { tag: '🪑 Squad Squeeze', detail: `Directly displaces: ${cProfile.displaced}.` },
+      { tag: '🛡️ Defensive Cost', detail: pProfile.press === 'low' ? `Low off-ball pressing (${pressAndDefenseFit}% fit) strains midfield cover.` : `Forces system adjustments that take 3–6 months to gel.` },
+      { tag: '💸 Budget Strain', detail: `${cProfile.finance}.` },
+      { tag: '🔥 Friction Risk', detail: pProfile.ego === 'high' ? `High ego demands starter status even in tactical rotations.` : `Could block homegrown academy minutes in Year 2–3.` }
+    ],
+    timelinePhases: [
+      { phase: 'Year 1 Spark', text: `Immediate highlight reels & commercial hype while the squad adjusts to ${pProfile.pos}.` },
+      { phase: 'Year 2–3 Peak', text: fitScore >= 75 ? `System clicks cleanly — prime title charge and deep UCL nights.` : `Tactical gaps and wage strain force a pivotal manager/board crossroads.` },
+      { phase: 'Year 4–5 Fallout', text: `Rivals adapt aggressively; either cements a dynasty or triggers an expensive rebuild.` }
+    ],
+    rivalButterflyEffect: `${cProfile.rival} refuses to fall behind—they redirect transfer budgets immediately, hijacking alternate targets across Europe.`,
+    betterAlternative: `${pProfile.altClub} avoids the sharpest positional clash and offers cleaner long-term balance.`,
+    projectedHonors: fitScore >= 78 ? `🏆 1–2x UCL, 2–3x League • ~${pProfile.primeGoalRate} G/A per season` : fitScore >= 64 ? `🏆 1x League, Deep UCL Runs • ~${Math.max(16, pProfile.primeGoalRate - 5)} G/A/season` : `⚠️ Domestic Cups Only — Balance Limits UCL Ceiling`,
+    analystVerdictReason:
+      verdictBadge === 'RIGHT CHOICE'
+        ? `RIGHT CHOICE (${fitScore}% fit): Elite attacking upside clearly outweighs the rotation & wage compromises.`
+        : verdictBadge === 'RISKY GAMBLE'
+          ? `RISKY GAMBLE (${fitScore}% fit): Huge firepower, but pressing/budget risks keep this on a knife-edge.`
+          : `BAD CHOICE (${fitScore}% fit): Positional traffic and ${pressAndDefenseFit}% press/tactical compatibility hurt long-term balance.`
   };
 }
